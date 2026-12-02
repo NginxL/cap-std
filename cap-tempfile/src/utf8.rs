@@ -204,3 +204,30 @@ fn close_inner() {
     let s = tempdir_in(&t).unwrap();
     s.close().unwrap();
 }
+
+#[test]
+fn tempdir_with_prefix() -> io::Result<()> {
+    use crate::ambient_authority;
+
+    let workdir = TempDir::new(ambient_authority())?;
+    assert!(workdir.entries()?.next().is_none());
+    let t = TempDir::with_prefix_in("some-prefix-", &workdir)?;
+    let name = workdir.entries()?.next().unwrap()?.file_name().unwrap();
+    assert!(name.starts_with("some-prefix-"));
+    drop(t);
+    assert!(workdir.entries()?.next().is_none());
+    Ok(())
+}
+
+#[test]
+fn tempdir_with_bad_prefix() -> io::Result<()> {
+    use crate::ambient_authority;
+
+    let workdir = TempDir::new(ambient_authority())?;
+    workdir.create_dir("subdir")?;
+    let err = TempDir::with_prefix_in("subdir/this-does-not-work-", &workdir).unwrap_err();
+    assert!(matches!(err.kind(), io::ErrorKind::InvalidInput));
+    let subdir = workdir.open_dir("subdir")?;
+    assert!(subdir.entries()?.next().is_none());
+    Ok(())
+}
