@@ -1,7 +1,7 @@
 [package]
 name = "cap-async-std"
-version = "3.4.6"
-description = "Capability-based version of async-std"
+version = "3.4.7"
+description = "(Deprecated) Capability-based version of async-std"
 authors = [
     "Dan Gohman <dev@sunfishcode.online>",
     "Jakub Konka <kubkon@jakubkonka.com>",
@@ -9,7 +9,6 @@ authors = [
 license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
 keywords = ["network", "file", "async", "future", "await"]
 categories = ["filesystem", "network-programming", "asynchronous", "concurrency"]
-repository = "https://github.com/bytecodealliance/cap-std"
 edition = "2021"
 
 [dependencies]
