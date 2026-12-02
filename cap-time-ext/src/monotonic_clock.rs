@@ -3,7 +3,7 @@ use rustix::time::{clock_getres, ClockId};
 use std::time;
 use std::time::Duration;
 #[cfg(windows)]
-use {once_cell::sync::Lazy, winx::time::perf_counter_frequency};
+use winx::time::perf_counter_frequency;
 
 /// Extension trait for `cap_std::time::MonotonicClock`.
 pub trait MonotonicClockExt {
@@ -53,10 +53,10 @@ impl MonotonicClockExt for cap_primitives::time::MonotonicClock {
     }
 
     fn resolution(&self) -> Duration {
-        Duration::new(0, (*PERF_COUNTER_RES).try_into().unwrap())
+        let ns = PERF_COUNTER_RES.get_or_init(|| 1_000_000_000 / perf_counter_frequency().unwrap());
+        Duration::from_nanos(*ns)
     }
 }
 
 #[cfg(windows)]
-static PERF_COUNTER_RES: Lazy<u64> =
-    Lazy::new(|| 1_000_000_000 / perf_counter_frequency().unwrap());
+static PERF_COUNTER_RES: std::sync::OnceLock<u64> = std::sync::OnceLock::new();

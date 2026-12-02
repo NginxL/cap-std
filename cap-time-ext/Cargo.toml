@@ -24,5 +24,4 @@ cap-std = []
 rustix = { version = "1.0.0", features = ["time"] }
 
 [target.'cfg(windows)'.dependencies]
-once_cell = "1.5.2"
 winx = "0.36.0"
