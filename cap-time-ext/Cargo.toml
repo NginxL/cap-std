@@ -15,8 +15,10 @@ edition = "2021"
 [dependencies]
 ambient-authority = "0.0.2"
 cap-primitives = { path = "../cap-primitives", version = "^4.0.3" }
-cap-std = { path = "../cap-std", optional = true, version = "^4.0.3" }
 iana-time-zone = "0.1.57"
+
+[features]
+cap-std = []
 
 [target.'cfg(not(windows))'.dependencies]
 rustix = { version = "1.0.0", features = ["time"] }
