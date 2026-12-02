@@ -1,21 +1,14 @@
 [package]
 name = "cap-std-workspace"
-version = "4.0.3"
 description = "Capability-based version of the Rust standard library"
-authors = [
-    "Dan Gohman <dev@sunfishcode.online>",
-    "Jakub Konka <kubkon@jakubkonka.com>",
-    "Josh Triplett <josh@joshtriplett.org>",
-]
-license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
-keywords = ["std", "api", "network", "file"]
-categories = ["filesystem", "network-programming"]
-repository = "https://github.com/cap-std/cap-std"
-edition = "2021"
 publish = false
 exclude = ["/.*"]
-# This is also checked in CI.
-rust-version = "1.70"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 
 [dev-dependencies]
 cap-fs-ext = { path = "cap-fs-ext", version = "4.0.3" }
@@ -73,3 +66,16 @@ members = [
   # Work around https://github.com/rust-lang/cargo/issues/8338.
   #"fuzz",
 ]
+
+[workspace.package]
+version = "4.0.3"
+authors = [
+    "Dan Gohman <dev@sunfishcode.online>",
+    "Jakub Konka <kubkon@jakubkonka.com>",
+    "Josh Triplett <josh@joshtriplett.org>",
+]
+license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+repository = "https://github.com/cap-std/cap-std"
+edition = "2021"
+# This is also checked in CI.
+rust-version = "1.70"
