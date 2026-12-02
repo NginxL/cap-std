@@ -79,7 +79,7 @@ impl TempDir {
     ///
     /// This corresponds to [`tempfile::TempDir::new_in`].
     ///
-    /// [`tempfile::TempDir::new_in`]: https://docs.rs/tempfile/latest/tempfile/fn.tempdir_in.html
+    /// [`tempfile::TempDir::new_in`]: https://docs.rs/tempfile/latest/tempfile/struct.TempDir.html#method.new_in
     pub fn new_in(dir: &Dir) -> io::Result<Self> {
         for _ in 0..Self::num_iterations() {
             let name = &Self::new_name();

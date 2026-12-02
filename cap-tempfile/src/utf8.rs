@@ -58,7 +58,7 @@ impl TempDir {
     ///
     /// This corresponds to [`tempfile::TempDir::new_in`].
     ///
-    /// [`tempfile::TempDir::new_in`]: https://docs.rs/tempfile/latest/tempfile/fn.tempdir_in.html
+    /// [`tempfile::TempDir::new_in`]: https://docs.rs/tempfile/latest/tempfile/struct.TempDir.html#method.new_in
     pub fn new_in(dir: &Dir) -> io::Result<Self> {
         super::TempDir::new_in(dir.as_cap_std()).map(Self::from_cap_std)
     }
