@@ -8,7 +8,6 @@ pub(crate) enum ImplFileTypeExt {
     Fifo,
     SymlinkFile,
     SymlinkDir,
-    SymlinkUnknown,
 }
 
 impl ImplFileTypeExt {
@@ -60,10 +59,6 @@ impl ImplFileTypeExt {
             return FileType::ext(Self::SymlinkDir);
         }
 
-        if std.is_symlink() {
-            return FileType::ext(Self::SymlinkUnknown);
-        }
-
         FileType::unknown()
     }
 
@@ -81,11 +76,7 @@ impl ImplFileTypeExt {
 
     #[inline]
     pub(crate) fn is_symlink(&self) -> bool {
-        match self {
-            Self::SymlinkFile | Self::SymlinkDir => true,
-            Self::SymlinkUnknown => true,
-            _ => false,
-        }
+        matches!(self, Self::SymlinkFile | Self::SymlinkDir)
     }
 }
 
