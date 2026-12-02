@@ -6,18 +6,12 @@
 
 #[macro_use]
 mod sys_common;
-#[macro_use]
-mod sys;
 
 use std::io::prelude::*;
 
-#[cfg(target_os = "macos")]
-use crate::sys::weak::weak;
 use camino::{Utf8Path as Path, Utf8PathBuf as PathBuf};
 use cap_std::ambient_authority;
 use cap_std::fs_utf8::{self as fs, Dir, OpenOptions};
-#[cfg(target_os = "macos")]
-use libc::{c_char, c_int};
 use std::io::{self, ErrorKind, SeekFrom};
 use std::str;
 use std::sync::Arc;
@@ -80,17 +74,6 @@ pub fn got_symlink_permission(tmpdir: &TempDir) -> bool {
         Err(ref err) if err.raw_os_error() == Some(1314) => false,
         Ok(_) | Err(_) => true,
     }
-}
-
-#[cfg(target_os = "macos")]
-fn able_to_not_follow_symlinks_while_hard_linking() -> bool {
-    weak!(fn linkat(c_int, *const c_char, c_int, *const c_char, c_int) -> c_int);
-    linkat.get().is_some()
-}
-
-#[cfg(not(target_os = "macos"))]
-fn able_to_not_follow_symlinks_while_hard_linking() -> bool {
-    return true;
 }
 
 #[test]
@@ -1550,9 +1533,6 @@ fn metadata_access_times() {
 fn symlink_hard_link() {
     let tmpdir = tmpdir();
     if !got_symlink_permission(&tmpdir) {
-        return;
-    }
-    if !able_to_not_follow_symlinks_while_hard_linking() {
         return;
     }
 
