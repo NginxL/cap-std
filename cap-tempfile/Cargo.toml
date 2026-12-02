@@ -26,7 +26,7 @@ rustix = { version = "1.0.0" }
 rustix-linux-procfs = "0.1.1"
 
 [target.'cfg(windows)'.dependencies.windows-sys]
-version = ">=0.60, <0.102"
+version = "0.101"
 features = [
     "Win32_Foundation",
 ]
@@ -38,3 +38,6 @@ tempfile = "3.23.0"
 default = []
 fs_utf8 = ["cap-std/fs_utf8", "camino"]
 arf_strings = ["fs_utf8", "cap-std/arf_strings", "dep:arf-strings"]
+
+[lints]
+workspace = true

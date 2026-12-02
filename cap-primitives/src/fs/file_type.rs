@@ -125,7 +125,7 @@ impl FileTypeExt for FileType {
 /// Windows-specific extensions for [`FileType`].
 ///
 /// This corresponds to [`std::os::windows::fs::FileTypeExt`].
-#[cfg(all(windows, windows_file_type_ext))]
+#[cfg(windows)]
 pub trait FileTypeExt {
     /// Returns `true` if this file type is a symbolic link that is also a
     /// directory.
@@ -135,7 +135,7 @@ pub trait FileTypeExt {
     fn is_symlink_file(&self) -> bool;
 }
 
-#[cfg(all(windows, windows_file_type_ext))]
+#[cfg(windows)]
 impl FileTypeExt for FileType {
     #[inline]
     fn is_symlink_dir(&self) -> bool {

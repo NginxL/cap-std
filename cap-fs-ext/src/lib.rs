@@ -39,4 +39,4 @@ pub use cap_primitives::fs::{
 
 #[doc(hidden)]
 pub use cap_primitives::ambient_authority_known_at_compile_time;
-pub use cap_primitives::{ambient_authority, AmbientAuthority};
+pub use cap_primitives::{AmbientAuthority, ambient_authority};

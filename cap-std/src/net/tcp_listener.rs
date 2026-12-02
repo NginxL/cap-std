@@ -1,10 +1,6 @@
 use crate::net::{Incoming, SocketAddr, TcpStream};
 #[cfg(not(windows))]
-use io_extras::os::rustix::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
-#[cfg(not(windows))]
-use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
-#[cfg(windows)]
-use io_lifetimes::{AsSocket, BorrowedSocket, OwnedSocket};
+use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, IntoRawFd, OwnedFd, RawFd};
 use std::{fmt, io, net};
 #[cfg(windows)]
 use {
@@ -12,7 +8,9 @@ use {
         AsHandleOrSocket, AsRawHandleOrSocket, BorrowedHandleOrSocket, IntoRawHandleOrSocket,
         OwnedHandleOrSocket, RawHandleOrSocket,
     },
-    std::os::windows::io::{AsRawSocket, FromRawSocket, IntoRawSocket, RawSocket},
+    std::os::windows::io::{
+        AsRawSocket, AsSocket, BorrowedSocket, FromRawSocket, IntoRawSocket, OwnedSocket, RawSocket,
+    },
 };
 
 /// A TCP socket server, listening for connections.
@@ -117,7 +115,7 @@ unsafe impl io_lifetimes::views::SocketlikeViewType for TcpListener {}
 impl FromRawFd for TcpListener {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std(net::TcpListener::from_raw_fd(fd))
+        Self::from_std(unsafe { net::TcpListener::from_raw_fd(fd) })
     }
 }
 
@@ -133,7 +131,7 @@ impl From<OwnedFd> for TcpListener {
 impl FromRawSocket for TcpListener {
     #[inline]
     unsafe fn from_raw_socket(socket: RawSocket) -> Self {
-        Self::from_std(net::TcpListener::from_raw_socket(socket))
+        Self::from_std(unsafe { net::TcpListener::from_raw_socket(socket) })
     }
 }
 

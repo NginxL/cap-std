@@ -31,9 +31,9 @@
 
 #[doc(hidden)]
 pub use ambient_authority::ambient_authority_known_at_compile_time;
-pub use ambient_authority::{ambient_authority, AmbientAuthority};
+pub use ambient_authority::{AmbientAuthority, ambient_authority};
 pub use rand::{
-    distr, rand_core, seq, CryptoRng, Fill, Rng, RngCore, SeedableRng, TryCryptoRng, TryRngCore,
+    CryptoRng, Fill, Rng, RngCore, SeedableRng, TryCryptoRng, TryRngCore, distr, rand_core, seq,
 };
 
 /// Convenience re-export of common members.
@@ -45,7 +45,7 @@ pub mod prelude {
     pub use crate::rngs::SmallRng;
     pub use crate::rngs::{CapRng, StdRng};
     pub use crate::seq::{IteratorRandom, SliceRandom};
-    pub use crate::{random, thread_rng, CryptoRng, Rng, RngCore, SeedableRng};
+    pub use crate::{CryptoRng, Rng, RngCore, SeedableRng, random, thread_rng};
 }
 
 /// Random number generators and adapters.

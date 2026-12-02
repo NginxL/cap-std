@@ -12,5 +12,10 @@ allow = [
 include-dev = true
 
 [bans]
-# Don't use cargo-deny to check for these, too much noise
-multiple-versions = "allow"
+multiple-versions = "allow" # Don't use cargo-deny to check for these, too much noise
+
+[bans.std-replacements]
+scope = "workspace"
+ignore = [
+    "io-lifetimes", # No replacement for the Filelike traits
+]

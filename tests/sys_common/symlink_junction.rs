@@ -121,10 +121,7 @@ fn symlink_junction_inner(original: &Path, dir: &Dir, junction: &Path) -> io::Re
             // Compute offset in bytes and then divide so that we round down
             // rather than hit any UB (admittedly this arithmetic should work
             // out so that this isn't necessary)
-            // TODO: use `byte_offfset_from` when pointer_byte_offsets is stable
-            // let buf_len_bytes = usize::try_from(data_end.byte_offset_from(buf_start)).unwrap();
-            let buf_len_bytes =
-                usize::try_from(data_end.cast::<u8>().offset_from(buf_start.cast::<u8>())).unwrap();
+            let buf_len_bytes = usize::try_from(data_end.byte_offset_from(buf_start)).unwrap();
             let buf_len_wchars = buf_len_bytes / core::mem::size_of::<libc::wchar_t>();
             core::slice::from_raw_parts_mut(buf_start, buf_len_wchars)
         };
@@ -205,10 +202,7 @@ fn symlink_junction_inner_utf8(
             // Compute offset in bytes and then divide so that we round down
             // rather than hit any UB (admittedly this arithmetic should work
             // out so that this isn't necessary)
-            // TODO: use `byte_offfset_from` when pointer_byte_offsets is stable
-            // let buf_len_bytes = usize::try_from(data_end.byte_offset_from(buf_start)).unwrap();
-            let buf_len_bytes =
-                usize::try_from(data_end.cast::<u8>().offset_from(buf_start.cast::<u8>())).unwrap();
+            let buf_len_bytes = usize::try_from(data_end.byte_offset_from(buf_start)).unwrap();
             let buf_len_wchars = buf_len_bytes / core::mem::size_of::<libc::wchar_t>();
             core::slice::from_raw_parts_mut(buf_start, buf_len_wchars)
         };

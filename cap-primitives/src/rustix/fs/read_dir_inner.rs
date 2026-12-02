@@ -1,13 +1,12 @@
 use crate::fs::{
-    open_dir_for_reading, open_dir_for_reading_unchecked, open_entry_impl, read_dir_unchecked,
-    remove_dir_unchecked, remove_file_unchecked, stat_unchecked, DirEntryInner, FollowSymlinks,
-    Metadata, OpenOptions, ReadDir,
+    DirEntryInner, FollowSymlinks, Metadata, OpenOptions, ReadDir, open_dir_for_reading,
+    open_dir_for_reading_unchecked, open_entry_impl, read_dir_unchecked, remove_dir_unchecked,
+    remove_file_unchecked, stat_unchecked,
 };
-use io_lifetimes::AsFd;
-use rustix::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use rustix::fs::Dir;
 use std::ffi::OsStr;
 use std::mem::ManuallyDrop;
+use std::os::fd::{AsFd, AsRawFd, FromRawFd, OwnedFd, RawFd};
 #[cfg(unix)]
 use std::os::unix::ffi::OsStrExt;
 #[cfg(target_os = "wasi")]

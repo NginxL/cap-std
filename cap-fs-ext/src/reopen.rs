@@ -1,4 +1,4 @@
-use cap_primitives::fs::{reopen, OpenOptions};
+use cap_primitives::fs::{OpenOptions, reopen};
 #[cfg(feature = "std")]
 use io_lifetimes::AsFilelike;
 use std::io;

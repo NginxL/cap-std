@@ -1,5 +1,5 @@
 #[cfg(not(windows))]
-use rustix::time::{clock_getres, ClockId};
+use rustix::time::{ClockId, clock_getres};
 use std::time;
 use std::time::Duration;
 #[cfg(windows)]
@@ -53,10 +53,11 @@ impl MonotonicClockExt for cap_primitives::time::MonotonicClock {
     }
 
     fn resolution(&self) -> Duration {
-        let ns = PERF_COUNTER_RES.get_or_init(|| 1_000_000_000 / perf_counter_frequency().unwrap());
-        Duration::from_nanos(*ns)
+        *PERF_COUNTER_RES
     }
 }
 
 #[cfg(windows)]
-static PERF_COUNTER_RES: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+static PERF_COUNTER_RES: std::sync::LazyLock<Duration> = std::sync::LazyLock::new(|| {
+    Duration::from_nanos(1_000_000_000 / perf_counter_frequency().unwrap())
+});

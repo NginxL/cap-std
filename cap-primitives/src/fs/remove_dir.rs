@@ -4,7 +4,7 @@
 use crate::fs::remove_dir_impl;
 #[cfg(racy_asserts)]
 use crate::fs::{
-    manually, map_result, remove_dir_unchecked, stat_unchecked, FollowSymlinks, Metadata,
+    FollowSymlinks, Metadata, manually, map_result, remove_dir_unchecked, stat_unchecked,
 };
 use std::path::Path;
 use std::{fs, io};
@@ -117,13 +117,11 @@ fn check_remove_dir(
                 path.display()
             ),
             Err(e) => match e.kind() {
-                #[cfg(io_error_more)]
                 io::ErrorKind::NotADirectory => assert!(!unchecked_metadata.is_dir()),
-                #[cfg(io_error_more)]
                 io::ErrorKind::DirectoryNotEmpty => (),
                 io::ErrorKind::PermissionDenied
                 | io::ErrorKind::InvalidInput // `remove_dir(".")` apparently returns `EINVAL`
-                | io::ErrorKind::Other => (),        // directory not empty, among other things
+                | io::ErrorKind::Other => (),
                 _ => panic!(
                     "unexpected error remove_dir'ing start='{:?}', path='{}': {:?}",
                     start,

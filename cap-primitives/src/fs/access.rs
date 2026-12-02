@@ -1,6 +1,6 @@
 //! Access test functions.
 
-use crate::fs::{access_impl, FollowSymlinks};
+use crate::fs::{FollowSymlinks, access_impl};
 #[cfg(racy_asserts)]
 use crate::fs::{access_unchecked, file_path};
 use std::path::Path;

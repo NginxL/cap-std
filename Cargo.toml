@@ -32,7 +32,7 @@ rustix = { version = "1.0.0", features = ["fs"] }
 nt_version = "0.1.3"
 
 [target.'cfg(windows)'.dependencies.windows-sys]
-version = ">=0.60, <0.102"
+version = "0.101"
 features = [
     "Win32_Storage_FileSystem",
     "Win32_Foundation",
@@ -52,6 +52,9 @@ arf_strings = [
     "cap-fs-ext/arf_strings",
     "cap-tempfile/arf_strings",
 ]
+
+[lints]
+workspace = true
 
 [workspace]
 members = [
@@ -76,6 +79,10 @@ authors = [
 ]
 license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
 repository = "https://github.com/cap-std/cap-std"
-edition = "2021"
+edition = "2024"
 # This is also checked in CI.
-rust-version = "1.70"
+rust-version = "1.85"
+
+[workspace.lints.rust]
+unexpected_cfgs = { level = "deny", check-cfg = ["cfg(racy_asserts)", "cfg(emulate_second_only_system)"] }
+unsafe_op_in_unsafe_fn = "deny"

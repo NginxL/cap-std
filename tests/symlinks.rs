@@ -44,31 +44,47 @@ fn basic_symlinks() {
     assert!(check!(tmpdir.symlink_metadata("file_symlink")).is_symlink());
     assert!(check!(tmpdir.symlink_metadata("dir_symlink")).is_symlink());
 
-    assert!(!check!(tmpdir.metadata("file_symlink_file"))
-        .file_type()
-        .is_symlink());
-    assert!(!check!(tmpdir.metadata("dir_symlink_dir"))
-        .file_type()
-        .is_symlink());
-    assert!(!check!(tmpdir.metadata("file_symlink"))
-        .file_type()
-        .is_symlink());
-    assert!(!check!(tmpdir.metadata("dir_symlink"))
-        .file_type()
-        .is_symlink());
+    assert!(
+        !check!(tmpdir.metadata("file_symlink_file"))
+            .file_type()
+            .is_symlink()
+    );
+    assert!(
+        !check!(tmpdir.metadata("dir_symlink_dir"))
+            .file_type()
+            .is_symlink()
+    );
+    assert!(
+        !check!(tmpdir.metadata("file_symlink"))
+            .file_type()
+            .is_symlink()
+    );
+    assert!(
+        !check!(tmpdir.metadata("dir_symlink"))
+            .file_type()
+            .is_symlink()
+    );
 
-    assert!(check!(tmpdir.symlink_metadata("file_symlink_file"))
-        .file_type()
-        .is_symlink());
-    assert!(check!(tmpdir.symlink_metadata("dir_symlink_dir"))
-        .file_type()
-        .is_symlink());
-    assert!(check!(tmpdir.symlink_metadata("file_symlink"))
-        .file_type()
-        .is_symlink());
-    assert!(check!(tmpdir.symlink_metadata("dir_symlink"))
-        .file_type()
-        .is_symlink());
+    assert!(
+        check!(tmpdir.symlink_metadata("file_symlink_file"))
+            .file_type()
+            .is_symlink()
+    );
+    assert!(
+        check!(tmpdir.symlink_metadata("dir_symlink_dir"))
+            .file_type()
+            .is_symlink()
+    );
+    assert!(
+        check!(tmpdir.symlink_metadata("file_symlink"))
+            .file_type()
+            .is_symlink()
+    );
+    assert!(
+        check!(tmpdir.symlink_metadata("dir_symlink"))
+            .file_type()
+            .is_symlink()
+    );
 }
 
 #[test]
@@ -187,9 +203,11 @@ fn open_dir_nofollow() {
     assert!(tmpdir.open_dir_nofollow("symlink_dir_slash").is_err());
     assert!(tmpdir.open_dir_nofollow("symlink_dir_slashdot").is_err());
     assert!(tmpdir.open_dir_nofollow("symlink_dir_slashdotdot").is_err());
-    assert!(tmpdir
-        .open_dir_nofollow("symlink_dir_slashdotdotslash")
-        .is_err());
+    assert!(
+        tmpdir
+            .open_dir_nofollow("symlink_dir_slashdotdotslash")
+            .is_err()
+    );
     assert!(tmpdir.open_dir_nofollow("symlink_dot").is_err());
     assert!(tmpdir.open_dir_nofollow("symlink_dotslash").is_err());
     check!(tmpdir.open_dir_nofollow("dir"));

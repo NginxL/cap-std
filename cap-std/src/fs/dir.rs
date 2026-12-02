@@ -5,28 +5,23 @@ use crate::fs::{DirBuilder, File, Metadata, OpenOptions, ReadDir};
 use crate::fs_utf8::Dir as DirUtf8;
 #[cfg(unix)]
 use crate::os::unix::net::{UnixDatagram, UnixListener, UnixStream};
+use cap_primitives::AmbientAuthority;
 #[cfg(not(target_os = "wasi"))]
 use cap_primitives::fs::set_permissions;
 use cap_primitives::fs::{
-    canonicalize, copy, create_dir, hard_link, open, open_ambient_dir, open_dir, open_parent_dir,
-    read_base_dir, read_dir, read_link, read_link_contents, remove_dir, remove_dir_all,
-    remove_file, remove_open_dir, remove_open_dir_all, rename, stat, DirOptions, FollowSymlinks,
-    Permissions,
+    DirOptions, FollowSymlinks, Permissions, canonicalize, copy, create_dir, hard_link, open,
+    open_ambient_dir, open_dir, open_parent_dir, read_base_dir, read_dir, read_link,
+    read_link_contents, remove_dir, remove_dir_all, remove_file, remove_open_dir,
+    remove_open_dir_all, rename, stat,
 };
-use cap_primitives::AmbientAuthority;
-use io_lifetimes::AsFilelike;
 #[cfg(not(windows))]
-use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
-#[cfg(windows)]
-use io_lifetimes::{AsHandle, BorrowedHandle, OwnedHandle};
+use cap_primitives::fs::{symlink, symlink_contents};
+use io_lifetimes::AsFilelike;
 use std::io::{self, Read, Write};
+#[cfg(not(windows))]
+use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, IntoRawFd, OwnedFd, RawFd};
 use std::path::{Path, PathBuf};
 use std::{fmt, fs};
-#[cfg(not(windows))]
-use {
-    cap_primitives::fs::{symlink, symlink_contents},
-    io_extras::os::rustix::{AsRawFd, FromRawFd, IntoRawFd, RawFd},
-};
 #[cfg(windows)]
 use {
     cap_primitives::fs::{symlink_dir, symlink_file},
@@ -34,7 +29,9 @@ use {
         AsHandleOrSocket, AsRawHandleOrSocket, BorrowedHandleOrSocket, IntoRawHandleOrSocket,
         OwnedHandleOrSocket, RawHandleOrSocket,
     },
-    std::os::windows::io::{AsRawHandle, FromRawHandle, IntoRawHandle, RawHandle},
+    std::os::windows::io::{
+        AsHandle, AsRawHandle, BorrowedHandle, FromRawHandle, IntoRawHandle, OwnedHandle, RawHandle,
+    },
 };
 
 /// A reference to an open directory on a filesystem.
@@ -180,7 +177,7 @@ impl Dir {
                 return Err(io::Error::new(
                     io::ErrorKind::Other,
                     "failed to create whole tree",
-                ))
+                ));
             }
         }
         match self._create_dir_one(path, dir_options) {
@@ -310,7 +307,7 @@ impl Dir {
     #[inline]
     pub fn read<P: AsRef<Path>>(&self, path: P) -> io::Result<Vec<u8>> {
         let mut file = self.open(path)?;
-        let mut bytes = Vec::with_capacity(initial_buffer_size(&file));
+        let mut bytes = Vec::new();
         file.read_to_end(&mut bytes)?;
         Ok(bytes)
     }
@@ -770,7 +767,7 @@ unsafe impl io_lifetimes::views::FilelikeViewType for Dir {}
 impl FromRawFd for Dir {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std_file(fs::File::from_raw_fd(fd))
+        Self::from_std_file(unsafe { fs::File::from_raw_fd(fd) })
     }
 }
 
@@ -788,7 +785,7 @@ impl FromRawHandle for Dir {
     /// without `FILE_SHARE_DELETE`.
     #[inline]
     unsafe fn from_raw_handle(handle: RawHandle) -> Self {
-        Self::from_std_file(fs::File::from_raw_handle(handle))
+        Self::from_std_file(unsafe { fs::File::from_raw_handle(handle) })
     }
 }
 
@@ -894,18 +891,6 @@ impl From<Dir> for OwnedHandleOrSocket {
     fn from(dir: Dir) -> Self {
         dir.std_file.into()
     }
-}
-
-/// Indicates how large a buffer to pre-allocate before reading the entire
-/// file.
-///
-/// Derived from the function of the same name in Rust's library/std/src/fs.rs
-/// at revision 108e90ca78f052c0c1c49c42a22c85620be19712.
-fn initial_buffer_size(file: &File) -> usize {
-    // Allocate one extra byte so the buffer doesn't need to grow before the
-    // final `read` call at the end of the file. Don't worry about `usize`
-    // overflow because reading will fail regardless in that case.
-    file.metadata().map(|m| m.len() as usize + 1).unwrap_or(0)
 }
 
 impl fmt::Debug for Dir {

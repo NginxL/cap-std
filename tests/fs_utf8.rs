@@ -6,25 +6,19 @@
 
 #[macro_use]
 mod sys_common;
-#[macro_use]
-mod sys;
 
 use std::io::prelude::*;
 
-#[cfg(target_os = "macos")]
-use crate::sys::weak::weak;
 use camino::{Utf8Path as Path, Utf8PathBuf as PathBuf};
 use cap_std::ambient_authority;
 use cap_std::fs_utf8::{self as fs, Dir, OpenOptions};
-#[cfg(target_os = "macos")]
-use libc::{c_char, c_int};
 use std::io::{self, ErrorKind, SeekFrom};
 use std::str;
 use std::sync::Arc;
 #[cfg(not(racy_asserts))] // racy asserts are racy
 use std::thread;
 use std::time::{Duration, Instant};
-use sys_common::io::{tmpdir_utf8 as tmpdir, TempDirUtf8 as TempDir};
+use sys_common::io::{TempDirUtf8 as TempDir, tmpdir_utf8 as tmpdir};
 use sys_common::symlink_junction_utf8 as symlink_junction;
 
 use rand::rngs::StdRng;
@@ -80,17 +74,6 @@ pub fn got_symlink_permission(tmpdir: &TempDir) -> bool {
         Err(ref err) if err.raw_os_error() == Some(1314) => false,
         Ok(_) | Err(_) => true,
     }
-}
-
-#[cfg(target_os = "macos")]
-fn able_to_not_follow_symlinks_while_hard_linking() -> bool {
-    weak!(fn linkat(c_int, *const c_char, c_int, *const c_char, c_int) -> c_int);
-    linkat.get().is_some()
-}
-
-#[cfg(not(target_os = "macos"))]
-fn able_to_not_follow_symlinks_while_hard_linking() -> bool {
-    return true;
 }
 
 #[test]
@@ -908,9 +891,11 @@ fn copy_file_follows_dst_symlink() {
 
     check!(tmp.copy(&in_path, &tmp, &out_path_symlink));
 
-    assert!(check!(tmp.symlink_metadata(out_path_symlink))
-        .file_type()
-        .is_symlink());
+    assert!(
+        check!(tmp.symlink_metadata(out_path_symlink))
+            .file_type()
+            .is_symlink()
+    );
     assert_eq!(check!(tmp.read(&out_path_symlink)), b"foo".to_vec());
     assert_eq!(check!(tmp.read(&out_path)), b"foo".to_vec());
 }
@@ -927,9 +912,11 @@ fn symlinks_work() {
 
     check!(check!(tmpdir.create(&input)).write("foobar".as_bytes()));
     check!(symlink_file(&input, &tmpdir, &out));
-    assert!(check!(tmpdir.symlink_metadata(out))
-        .file_type()
-        .is_symlink());
+    assert!(
+        check!(tmpdir.symlink_metadata(out))
+            .file_type()
+            .is_symlink()
+    );
     assert_eq!(
         check!(tmpdir.metadata(&out)).len(),
         check!(tmpdir.metadata(&input)).len()
@@ -1383,11 +1370,13 @@ fn realpath_works() {
     symlink_file(Path::new("..").join(&file), &tmpdir, &link).unwrap();
     symlink_dir(&dir, &tmpdir, &linkdir).unwrap();
 
-    assert!(tmpdir
-        .symlink_metadata(&link)
-        .unwrap()
-        .file_type()
-        .is_symlink());
+    assert!(
+        tmpdir
+            .symlink_metadata(&link)
+            .unwrap()
+            .file_type()
+            .is_symlink()
+    );
 
     assert_eq!(tmpdir.canonicalize(".").unwrap(), PathBuf::from("."));
     assert_eq!(tmpdir.canonicalize(&file).unwrap(), file);
@@ -1546,9 +1535,6 @@ fn symlink_hard_link() {
     if !got_symlink_permission(&tmpdir) {
         return;
     }
-    if !able_to_not_follow_symlinks_while_hard_linking() {
-        return;
-    }
 
     // Create "file", a file.
     check!(tmpdir.create("file"));
@@ -1560,9 +1546,11 @@ fn symlink_hard_link() {
     check!(tmpdir.hard_link("symlink", &tmpdir, "hard_link"));
 
     // "hard_link" should appear as a symlink.
-    assert!(check!(tmpdir.symlink_metadata("hard_link"))
-        .file_type()
-        .is_symlink());
+    assert!(
+        check!(tmpdir.symlink_metadata("hard_link"))
+            .file_type()
+            .is_symlink()
+    );
 
     // We sould be able to open "file" via any of the above names.
     let _ = check!(tmpdir.open("file"));
@@ -1595,9 +1583,11 @@ fn symlink_hard_link() {
     assert!(tmpdir.open("hard_link").is_err());
 
     // "hard_link" should still appear as a symlink.
-    assert!(check!(tmpdir.symlink_metadata("hard_link"))
-        .file_type()
-        .is_symlink());
+    assert!(
+        check!(tmpdir.symlink_metadata("hard_link"))
+            .file_type()
+            .is_symlink()
+    );
 }
 
 /// Ensure `fs::create_dir` works on Windows with longer paths.

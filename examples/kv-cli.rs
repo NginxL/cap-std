@@ -5,7 +5,7 @@
 //! scheme the filesystem uses, but it makes a simple illustration of the
 //! `cap-std` API.
 
-use cap_directories::{ambient_authority, ProjectDirs};
+use cap_directories::{ProjectDirs, ambient_authority};
 use std::env::args;
 use std::path::PathBuf;
 use std::str;

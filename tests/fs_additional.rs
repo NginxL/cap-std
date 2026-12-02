@@ -650,9 +650,11 @@ fn dir_searchable_unreadable() {
     let mut options = DirBuilder::new();
     options.mode(0o333);
     check!(tmpdir.create_dir_with("dir", &options));
-    assert!(tmpdir
-        .create_dir_with("dir/writeable_subdir", &options)
-        .is_err());
+    assert!(
+        tmpdir
+            .create_dir_with("dir/writeable_subdir", &options)
+            .is_err()
+    );
 }
 
 /// Test opening a directory with no permissions.
@@ -784,9 +786,11 @@ fn symlink_hard_link() {
     check!(tmpdir.create("file"));
     check!(symlink_file("file", &tmpdir, "symlink"));
     check!(tmpdir.hard_link("symlink", &tmpdir, "hard_link"));
-    assert!(check!(tmpdir.symlink_metadata("hard_link"))
-        .file_type()
-        .is_symlink());
+    assert!(
+        check!(tmpdir.symlink_metadata("hard_link"))
+            .file_type()
+            .is_symlink()
+    );
     let _ = check!(tmpdir.open("file"));
     assert!(tmpdir.open("file.renamed").is_err());
     let _ = check!(tmpdir.open("symlink"));
@@ -805,9 +809,11 @@ fn symlink_hard_link() {
     assert!(tmpdir.open("file.renamed").is_err());
     assert!(tmpdir.open("symlink").is_err());
     assert!(tmpdir.open("hard_link").is_err());
-    assert!(check!(tmpdir.symlink_metadata("hard_link"))
-        .file_type()
-        .is_symlink());
+    assert!(
+        check!(tmpdir.symlink_metadata("hard_link"))
+            .file_type()
+            .is_symlink()
+    );
 }
 
 #[test]
@@ -827,38 +833,50 @@ fn readdir_with_trailing_slashdot() {
 fn readdir_write() {
     let tmpdir = tmpdir();
     check!(tmpdir.create_dir("dir"));
-    assert!(tmpdir
-        .open_with("dir", OpenOptions::new().write(true))
-        .is_err());
-    assert!(tmpdir
-        .open_with("dir", OpenOptions::new().append(true))
-        .is_err());
-    assert!(tmpdir
-        .open_with("dir/", OpenOptions::new().write(true))
-        .is_err());
-    assert!(tmpdir
-        .open_with("dir/", OpenOptions::new().append(true))
-        .is_err());
+    assert!(
+        tmpdir
+            .open_with("dir", OpenOptions::new().write(true))
+            .is_err()
+    );
+    assert!(
+        tmpdir
+            .open_with("dir", OpenOptions::new().append(true))
+            .is_err()
+    );
+    assert!(
+        tmpdir
+            .open_with("dir/", OpenOptions::new().write(true))
+            .is_err()
+    );
+    assert!(
+        tmpdir
+            .open_with("dir/", OpenOptions::new().append(true))
+            .is_err()
+    );
 
     #[cfg(any(target_os = "android", target_os = "linux"))]
     {
         use cap_std::fs::OpenOptionsExt;
-        assert!(tmpdir
-            .open_with(
-                "dir",
-                OpenOptions::new()
-                    .write(true)
-                    .custom_flags(rustix::fs::OFlags::DIRECTORY.bits() as i32)
-            )
-            .is_err());
-        assert!(tmpdir
-            .open_with(
-                "dir",
-                OpenOptions::new()
-                    .append(true)
-                    .custom_flags(rustix::fs::OFlags::DIRECTORY.bits() as i32)
-            )
-            .is_err());
+        assert!(
+            tmpdir
+                .open_with(
+                    "dir",
+                    OpenOptions::new()
+                        .write(true)
+                        .custom_flags(rustix::fs::OFlags::DIRECTORY.bits() as i32)
+                )
+                .is_err()
+        );
+        assert!(
+            tmpdir
+                .open_with(
+                    "dir",
+                    OpenOptions::new()
+                        .append(true)
+                        .custom_flags(rustix::fs::OFlags::DIRECTORY.bits() as i32)
+                )
+                .is_err()
+        );
     }
 }
 
@@ -890,22 +908,26 @@ fn sync() {
 
     check!(tmpdir.open_with("file", OpenOptions::new().write(true).sync(true)));
     check!(tmpdir.open_with("file", OpenOptions::new().write(true).dsync(true)));
-    check!(tmpdir.open_with(
-        "file",
-        OpenOptions::new()
-            .read(true)
-            .write(true)
-            .sync(true)
-            .rsync(true)
-    ));
-    check!(tmpdir.open_with(
-        "file",
-        OpenOptions::new()
-            .read(true)
-            .write(true)
-            .dsync(true)
-            .rsync(true)
-    ));
+    check!(
+        tmpdir.open_with(
+            "file",
+            OpenOptions::new()
+                .read(true)
+                .write(true)
+                .sync(true)
+                .rsync(true)
+        )
+    );
+    check!(
+        tmpdir.open_with(
+            "file",
+            OpenOptions::new()
+                .read(true)
+                .write(true)
+                .dsync(true)
+                .rsync(true)
+        )
+    );
 }
 
 #[test]

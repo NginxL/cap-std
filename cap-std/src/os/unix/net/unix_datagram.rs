@@ -1,6 +1,6 @@
 use crate::net::Shutdown;
 use crate::os::unix::net::SocketAddr;
-use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
+use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
 use std::os::unix;
 use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
 use std::time::Duration;
@@ -199,7 +199,7 @@ impl UnixDatagram {
 impl FromRawFd for UnixDatagram {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std(unix::net::UnixDatagram::from_raw_fd(fd))
+        Self::from_std(unsafe { unix::net::UnixDatagram::from_raw_fd(fd) })
     }
 }
 

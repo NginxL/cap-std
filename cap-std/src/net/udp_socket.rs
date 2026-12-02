@@ -1,10 +1,6 @@
 use crate::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
 #[cfg(not(windows))]
-use io_extras::os::rustix::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
-#[cfg(not(windows))]
-use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
-#[cfg(windows)]
-use io_lifetimes::{AsSocket, BorrowedSocket, OwnedSocket};
+use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, IntoRawFd, OwnedFd, RawFd};
 use std::time::Duration;
 use std::{fmt, io, net};
 #[cfg(windows)]
@@ -13,7 +9,9 @@ use {
         AsHandleOrSocket, AsRawHandleOrSocket, BorrowedHandleOrSocket, IntoRawHandleOrSocket,
         OwnedHandleOrSocket, RawHandleOrSocket,
     },
-    std::os::windows::io::{AsRawSocket, FromRawSocket, IntoRawSocket, RawSocket},
+    std::os::windows::io::{
+        AsRawSocket, AsSocket, BorrowedSocket, FromRawSocket, IntoRawSocket, OwnedSocket, RawSocket,
+    },
 };
 
 /// A UDP socket.
@@ -287,7 +285,7 @@ unsafe impl io_lifetimes::views::SocketlikeViewType for UdpSocket {}
 impl FromRawFd for UdpSocket {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std(net::UdpSocket::from_raw_fd(fd))
+        Self::from_std(unsafe { net::UdpSocket::from_raw_fd(fd) })
     }
 }
 
@@ -303,7 +301,7 @@ impl From<OwnedFd> for UdpSocket {
 impl FromRawSocket for UdpSocket {
     #[inline]
     unsafe fn from_raw_socket(socket: RawSocket) -> Self {
-        Self::from_std(net::UdpSocket::from_raw_socket(socket))
+        Self::from_std(unsafe { net::UdpSocket::from_raw_socket(socket) })
     }
 }
 

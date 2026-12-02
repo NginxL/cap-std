@@ -1,5 +1,5 @@
 use crate::os::unix::net::{Incoming, SocketAddr, UnixStream};
-use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
+use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
 use std::os::unix;
 use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
 use std::{fmt, io};
@@ -99,7 +99,7 @@ impl UnixListener {
 impl FromRawFd for UnixListener {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std(unix::net::UnixListener::from_raw_fd(fd))
+        Self::from_std(unsafe { unix::net::UnixListener::from_raw_fd(fd) })
     }
 }
 

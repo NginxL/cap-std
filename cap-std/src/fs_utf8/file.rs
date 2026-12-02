@@ -2,13 +2,9 @@ use crate::fs::{Metadata, OpenOptions, Permissions};
 use crate::fs_utf8::from_utf8;
 use camino::Utf8Path;
 use cap_primitives::AmbientAuthority;
-#[cfg(not(windows))]
-use io_extras::os::rustix::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
-#[cfg(not(windows))]
-use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
-#[cfg(windows)]
-use io_lifetimes::{AsHandle, BorrowedHandle, OwnedHandle};
 use std::io::{self, IoSlice, IoSliceMut, Read, Seek, SeekFrom, Write};
+#[cfg(not(windows))]
+use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, IntoRawFd, OwnedFd, RawFd};
 #[cfg(target_os = "wasi")]
 use std::path::Path;
 use std::{fmt, fs, process};
@@ -18,7 +14,9 @@ use {
         AsHandleOrSocket, AsRawHandleOrSocket, BorrowedHandleOrSocket, IntoRawHandleOrSocket,
         OwnedHandleOrSocket, RawHandleOrSocket,
     },
-    std::os::windows::io::{AsRawHandle, FromRawHandle, IntoRawHandle, RawHandle},
+    std::os::windows::io::{
+        AsHandle, AsRawHandle, BorrowedHandle, FromRawHandle, IntoRawHandle, OwnedHandle, RawHandle,
+    },
 };
 
 /// A reference to an open file on a filesystem.
@@ -187,7 +185,7 @@ unsafe impl io_lifetimes::views::FilelikeViewType for File {}
 impl FromRawFd for File {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std(fs::File::from_raw_fd(fd))
+        Self::from_std(unsafe { fs::File::from_raw_fd(fd) })
     }
 }
 
@@ -203,7 +201,7 @@ impl From<OwnedFd> for File {
 impl FromRawHandle for File {
     #[inline]
     unsafe fn from_raw_handle(handle: RawHandle) -> Self {
-        Self::from_std(fs::File::from_raw_handle(handle))
+        Self::from_std(unsafe { fs::File::from_raw_handle(handle) })
     }
 }
 

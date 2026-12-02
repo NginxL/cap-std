@@ -1,4 +1,4 @@
-use io_lifetimes::AsHandle;
+use std::os::windows::io::AsHandle;
 use std::{fs, io};
 
 pub(crate) fn is_file_read_write_impl(file: &fs::File) -> io::Result<(bool, bool)> {

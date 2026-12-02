@@ -4,7 +4,7 @@
 use crate::fs::remove_file_impl;
 #[cfg(racy_asserts)]
 use crate::fs::{
-    manually, map_result, remove_file_unchecked, stat_unchecked, FollowSymlinks, Metadata,
+    FollowSymlinks, Metadata, manually, map_result, remove_file_unchecked, stat_unchecked,
 };
 use std::path::Path;
 use std::{fs, io};
@@ -103,11 +103,8 @@ fn check_remove_file(
             path.display()
         ),
         (Err(e), Ok(unchecked_metadata)) => match e.kind() {
-            #[cfg(io_error_more)]
             io::ErrorKind::IsADirectory => assert!(unchecked_metadata.is_dir()),
             io::ErrorKind::PermissionDenied => (),
-            #[cfg(not(io_error_more))]
-            io::ErrorKind::Other if unchecked_metadata.is_dir() => (),
             _ => panic!(
                 "unexpected error removing file start='{:?}', path='{}': {:?}",
                 start,

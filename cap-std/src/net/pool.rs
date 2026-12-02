@@ -1,6 +1,6 @@
 use crate::net::{SocketAddr, TcpListener, TcpStream, ToSocketAddrs, UdpSocket};
 use cap_primitives::net::no_socket_addrs;
-use cap_primitives::{ipnet, AmbientAuthority};
+use cap_primitives::{AmbientAuthority, ipnet};
 use std::time::Duration;
 use std::{io, net};
 

@@ -15,14 +15,16 @@ fn basic_reopen() {
 
     // Open the file with both read and write privileges, so that we can
     // write to it, and then reopen it for reading.
-    let mut file = check!(tmpdir.open_with(
-        "file",
-        OpenOptions::new()
-            .create(true)
-            .truncate(true)
-            .write(true)
-            .read(true)
-    ));
+    let mut file = check!(
+        tmpdir.open_with(
+            "file",
+            OpenOptions::new()
+                .create(true)
+                .truncate(true)
+                .write(true)
+                .read(true)
+        )
+    );
     check!(file.write_all(b"hello, world"));
 
     let mut buf = String::new();
@@ -73,14 +75,16 @@ fn reopen_explicit_access() {
 
     // Open the file with both read and write privileges, so that we can
     // write to it, and then reopen it for reading.
-    let mut file = check!(tmpdir.open_with(
-        "file",
-        OpenOptions::new()
-            .create(true)
-            .truncate(true)
-            .write(true)
-            .read(true)
-    ));
+    let mut file = check!(
+        tmpdir.open_with(
+            "file",
+            OpenOptions::new()
+                .create(true)
+                .truncate(true)
+                .write(true)
+                .read(true)
+        )
+    );
     check!(file.write_all(b"hello, world"));
 
     let mut buf = String::new();

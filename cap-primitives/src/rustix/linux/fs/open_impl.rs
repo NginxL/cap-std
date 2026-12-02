@@ -9,15 +9,14 @@
 
 #[cfg(racy_asserts)]
 use crate::fs::is_same_file;
-use crate::fs::{manually, OpenOptions};
+use crate::fs::{OpenOptions, manually};
 use std::path::Path;
 use std::{fs, io};
 #[cfg(target_os = "linux")]
 use {
     super::super::super::fs::compute_oflags,
     crate::fs::errors,
-    io_lifetimes::FromFd,
-    rustix::fs::{openat2, Mode, OFlags, RawMode, ResolveFlags},
+    rustix::fs::{Mode, OFlags, RawMode, ResolveFlags, openat2},
     rustix::path::Arg,
     std::sync::atomic::AtomicBool,
     std::sync::atomic::Ordering::Relaxed,
@@ -90,7 +89,7 @@ pub(crate) fn open_beneath(
                 ResolveFlags::BENEATH | ResolveFlags::NO_MAGICLINKS,
             ) {
                 Ok(file) => {
-                    let file = fs::File::from_into_fd(file);
+                    let file = fs::File::from(file);
 
                     #[cfg(racy_asserts)]
                     check_open(start, path, options, &file);
