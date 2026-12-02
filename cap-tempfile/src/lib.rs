@@ -10,7 +10,9 @@
 )]
 
 use cap_std::fs::Dir;
+use std::ffi::{OsStr, OsString};
 use std::ops::Deref;
+use std::path::Path;
 use std::{env, fmt, fs, io, mem};
 #[cfg(not(target_os = "emscripten"))]
 use uuid::Uuid;
@@ -56,7 +58,7 @@ impl TempDir {
     pub fn new(ambient_authority: AmbientAuthority) -> io::Result<Self> {
         let system_tmp = env::temp_dir();
         for _ in 0..Self::num_iterations() {
-            let name = system_tmp.join(&Self::new_name());
+            let name = system_tmp.join(Self::name_with_prefix(OsStr::new("tempfile-")));
             match fs::create_dir(&name) {
                 Ok(()) => {
                     let dir = match Dir::open_ambient_dir(&name, ambient_authority) {
@@ -79,10 +81,34 @@ impl TempDir {
     ///
     /// This corresponds to [`tempfile::TempDir::new_in`].
     ///
-    /// [`tempfile::TempDir::new_in`]: https://docs.rs/tempfile/latest/tempfile/fn.tempdir_in.html
+    /// [`tempfile::TempDir::new_in`]: https://docs.rs/tempfile/latest/tempfile/struct.TempDir.html#method.new_in
     pub fn new_in(dir: &Dir) -> io::Result<Self> {
+        Self::with_prefix_in("tempfile-", dir)
+    }
+
+    /// Create a new temporary directory with a given prefix.
+    ///
+    /// The prefix can help identify the directory, or make it hidden on UNIX by prefixing it with
+    /// a `.`.
+    ///
+    /// The prefix must be part of a single path component; it must not include subdirectories,
+    /// Windows drive prefixes, or similar.
+    ///
+    /// This corresponds to [`tempfile::TempDir::with_prefix_in`].
+    ///
+    /// [`tempfile::TempDir::with_prefix_in`]: https://docs.rs/tempfile/latest/tempfile/struct.TempDir.html#method.with_prefix_in
+    pub fn with_prefix_in<S: AsRef<OsStr>>(prefix: S, dir: &Dir) -> io::Result<Self> {
+        let prefix = prefix.as_ref();
         for _ in 0..Self::num_iterations() {
-            let name = &Self::new_name();
+            let name = &Self::name_with_prefix(prefix);
+            let name = Path::new(&name);
+            // Reject names with multiple components (subdirs, drives)
+            if name.parent() != Some(Path::new("")) {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "invalid temporary directory prefix",
+                ));
+            }
             match dir.create_dir(name) {
                 Ok(()) => {
                     let dir = match dir.open_dir(name) {
@@ -118,6 +144,26 @@ impl TempDir {
     /// [`tempfile::TempDir::close`]: https://docs.rs/tempfile/latest/tempfile/struct.TempDir.html#method.close
     pub fn close(mut self) -> io::Result<()> {
         mem::take(&mut self.dir).unwrap().remove_open_dir_all()
+    }
+
+    pub(crate) fn name_with_prefix(prefix: &OsStr) -> OsString {
+        use std::fmt::Write;
+        let mut name = prefix.to_os_string();
+
+        #[cfg(not(target_os = "emscripten"))]
+        {
+            write!(name, "{}", Uuid::new_v4().simple()).unwrap()
+        }
+
+        // Uuid doesn't support Emscripten yet, but Emscripten isn't multi-user
+        // or multi-process yet, so we can do something simple.
+        #[cfg(target_os = "emscripten")]
+        {
+            use rand::RngCore;
+            write!(name, "{:x}", rand::rng().next_u32()).unwrap()
+        }
+
+        name
     }
 
     pub(crate) fn new_name() -> String {
@@ -282,4 +328,33 @@ fn close_inner() {
     let t = tempdir(ambient_authority()).unwrap();
     let s = tempdir_in(&t).unwrap();
     s.close().unwrap();
+}
+
+#[test]
+fn tempdir_with_prefix() -> io::Result<()> {
+    use crate::ambient_authority;
+
+    let dir = Dir::open_ambient_dir(env::temp_dir(), ambient_authority())?;
+    let workdir = TempDir::new_in(&dir)?;
+    assert!(workdir.entries()?.next().is_none());
+    let t = TempDir::with_prefix_in("some-prefix-", &workdir)?;
+    let name = workdir.entries()?.next().unwrap()?.file_name();
+    assert!(name.to_string_lossy().starts_with("some-prefix-"));
+    drop(t);
+    assert!(workdir.entries()?.next().is_none());
+    Ok(())
+}
+
+#[test]
+fn tempdir_with_bad_prefix() -> io::Result<()> {
+    use crate::ambient_authority;
+
+    let dir = Dir::open_ambient_dir(env::temp_dir(), ambient_authority())?;
+    let workdir = TempDir::new_in(&dir)?;
+    workdir.create_dir("subdir")?;
+    let err = TempDir::with_prefix_in("subdir/this-does-not-work-", &workdir).unwrap_err();
+    assert!(matches!(err.kind(), io::ErrorKind::InvalidInput));
+    let subdir = workdir.open_dir("subdir")?;
+    assert!(subdir.entries()?.next().is_none());
+    Ok(())
 }
