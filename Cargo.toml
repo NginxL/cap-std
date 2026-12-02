@@ -84,4 +84,5 @@ edition = "2024"
 rust-version = "1.85"
 
 [workspace.lints.rust]
+unexpected_cfgs = { level = "deny", check-cfg = ["cfg(racy_asserts)", "cfg(emulate_second_only_system)"] }
 unsafe_op_in_unsafe_fn = "deny"

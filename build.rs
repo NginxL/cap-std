@@ -5,9 +5,6 @@ fn main() {
     use_feature_or_nothing("io_error_uncategorized");
     use_feature_or_nothing("windows_by_handle"); // https://github.com/rust-lang/rust/issues/63010
 
-    // Cfgs that users may set.
-    println!("cargo:rustc-check-cfg=cfg(racy_asserts)");
-
     // Don't rerun this on changes other than build.rs, as we only depend on
     // the rustc version.
     println!("cargo:rerun-if-changed=build.rs");
