@@ -14,8 +14,6 @@ fn main() {
     use_feature_or_nothing("unix_socket_peek"); // https://github.com/rust-lang/rust/issues/76923
     use_feature_or_nothing("windows_by_handle"); // https://github.com/rust-lang/rust/issues/63010
     use_feature_or_nothing("write_all_vectored"); // https://github.com/rust-lang/rust/issues/70436
-    // https://doc.rust-lang.org/unstable-book/library-features/windows-file-type-ext.html
-    use_feature_or_nothing("windows_file_type_ext");
 
     // Cfgs that users may set.
     println!("cargo:rustc-check-cfg=cfg(racy_asserts)");

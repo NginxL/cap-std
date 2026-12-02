@@ -25,7 +25,7 @@ pub use read_dir::ReadDir;
 pub use crate::fs::{DirBuilder, FileType, Metadata, OpenOptions, Permissions};
 
 // Re-export conditional types from `cap_primitives`.
-#[cfg(any(unix, target_os = "vxworks", all(windows, windows_file_type_ext)))]
+#[cfg(any(unix, target_os = "vxworks", windows))]
 pub use cap_primitives::fs::FileTypeExt;
 #[cfg(unix)]
 pub use cap_primitives::fs::{DirBuilderExt, PermissionsExt};
