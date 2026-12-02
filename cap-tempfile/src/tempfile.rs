@@ -286,7 +286,7 @@ mod test {
         // Test that we created with the right permissions
         #[cfg(unix)]
         {
-            use cap_std::fs_utf8::MetadataExt;
+            use cap_std::fs::MetadataExt;
             use rustix::fs::Mode;
             let umask = get_process_umask()?;
             let metadata = tf.as_file().metadata().unwrap();
@@ -317,7 +317,7 @@ mod test {
             // Test that we created with the right permissions
             #[cfg(unix)]
             {
-                use cap_std::fs_utf8::MetadataExt;
+                use cap_std::fs::MetadataExt;
                 use rustix::fs::Mode;
                 let metadata = tf.metadata().unwrap();
                 let mode = metadata.mode();
