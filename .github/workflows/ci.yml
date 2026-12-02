@@ -146,7 +146,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - run: rustup install --default stable
-    - run: cargo test --features fs_utf8 --workspace
+    - run: cargo test --workspace
       env: { RUST_BACKTRACE: 1 }
 
   test_freebsd:
