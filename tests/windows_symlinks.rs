@@ -29,12 +29,16 @@ fn windows_symlinks() {
     assert!(tmpdir.metadata("dir_symlink_file").is_err());
     assert!(tmpdir.metadata("file_symlink_dir").is_err());
 
-    assert!(check!(tmpdir.symlink_metadata("file_symlink_dir"))
-        .file_type()
-        .is_symlink());
-    assert!(check!(tmpdir.symlink_metadata("dir_symlink_file"))
-        .file_type()
-        .is_symlink());
+    assert!(
+        check!(tmpdir.symlink_metadata("file_symlink_dir"))
+            .file_type()
+            .is_symlink()
+    );
+    assert!(
+        check!(tmpdir.symlink_metadata("dir_symlink_file"))
+            .file_type()
+            .is_symlink()
+    );
 }
 
 #[test]

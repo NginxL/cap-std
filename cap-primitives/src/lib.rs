@@ -27,6 +27,6 @@ pub mod time;
 
 #[doc(hidden)]
 pub use ambient_authority::ambient_authority_known_at_compile_time;
-pub use ambient_authority::{ambient_authority, AmbientAuthority};
+pub use ambient_authority::{AmbientAuthority, ambient_authority};
 // This is part of our public API.
 pub use ipnet;

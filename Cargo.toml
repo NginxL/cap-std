@@ -57,7 +57,6 @@ arf_strings = [
 workspace = true
 
 [workspace]
-resolver = "3"
 members = [
   "cap-fs-ext",
   "cap-net-ext",
@@ -80,7 +79,7 @@ authors = [
 ]
 license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
 repository = "https://github.com/cap-std/cap-std"
-edition = "2021"
+edition = "2024"
 # This is also checked in CI.
 rust-version = "1.85"
 

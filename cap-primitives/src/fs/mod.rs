@@ -59,7 +59,7 @@ pub(crate) use super::windows::fs::*;
 #[cfg(not(windows))]
 pub(crate) use read_dir::{read_dir_nofollow, read_dir_unchecked};
 
-pub use access::{access, AccessModes, AccessType};
+pub use access::{AccessModes, AccessType, access};
 pub use canonicalize::canonicalize;
 pub use copy::copy;
 pub use create_dir::create_dir;
@@ -87,7 +87,7 @@ pub use open_options::*;
 pub use permissions::Permissions;
 #[cfg(unix)]
 pub use permissions::PermissionsExt;
-pub use read_dir::{read_base_dir, read_dir, ReadDir};
+pub use read_dir::{ReadDir, read_base_dir, read_dir};
 pub use read_link::{read_link, read_link_contents};
 pub use remove_dir::remove_dir;
 pub use remove_dir_all::remove_dir_all;

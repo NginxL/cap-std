@@ -3,8 +3,8 @@ use camino::Utf8Path;
 #[cfg(not(windows))]
 use cap_primitives::fs::symlink;
 use cap_primitives::fs::{
-    access, open_dir_nofollow, set_symlink_permissions, set_times, set_times_nofollow,
-    FollowSymlinks, Permissions,
+    FollowSymlinks, Permissions, access, open_dir_nofollow, set_symlink_permissions, set_times,
+    set_times_nofollow,
 };
 #[cfg(windows)]
 use cap_primitives::fs::{symlink_dir, symlink_file};
@@ -105,7 +105,7 @@ pub trait DirExt {
     /// Changes the permissions found on a file or a directory, without following
     /// symbolic links.
     fn set_symlink_permissions<P: AsRef<Path>>(&self, path: P, perm: Permissions)
-        -> io::Result<()>;
+    -> io::Result<()>;
 }
 
 /// `fs_utf8` version of `DirExt`.
@@ -180,7 +180,7 @@ pub trait DirExtUtf8 {
     ///
     /// [`std::os::windows::fs::symlink_dir`]: https://doc.rust-lang.org/std/os/windows/fs/fn.symlink_dir.html
     fn symlink_dir<P: AsRef<Utf8Path>, Q: AsRef<Utf8Path>>(&self, src: P, dst: Q)
-        -> io::Result<()>;
+    -> io::Result<()>;
 
     /// Similar to `cap_std::fs::Dir::open_dir`, but fails if the path names a
     /// symlink.

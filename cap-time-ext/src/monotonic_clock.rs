@@ -1,5 +1,5 @@
 #[cfg(not(windows))]
-use rustix::time::{clock_getres, ClockId};
+use rustix::time::{ClockId, clock_getres};
 use std::time;
 use std::time::Duration;
 #[cfg(windows)]

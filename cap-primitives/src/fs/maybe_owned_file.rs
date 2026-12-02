@@ -1,4 +1,4 @@
-use crate::fs::{open_unchecked, OpenOptions};
+use crate::fs::{OpenOptions, open_unchecked};
 use std::ops::Deref;
 use std::path::Component;
 use std::{fmt, fs, io, mem};

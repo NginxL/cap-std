@@ -12,7 +12,7 @@ use std::{fmt, io, mem};
 
 #[doc(hidden)]
 pub use cap_std::ambient_authority_known_at_compile_time;
-pub use cap_std::{ambient_authority, AmbientAuthority};
+pub use cap_std::{AmbientAuthority, ambient_authority};
 
 /// A directory in a filesystem that is automatically deleted when it goes out
 /// of scope.

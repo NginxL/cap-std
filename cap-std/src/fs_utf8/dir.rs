@@ -1,5 +1,5 @@
 use crate::fs::{OpenOptions, Permissions};
-use crate::fs_utf8::{from_utf8, to_utf8, DirBuilder, File, Metadata, ReadDir};
+use crate::fs_utf8::{DirBuilder, File, Metadata, ReadDir, from_utf8, to_utf8};
 #[cfg(unix)]
 use crate::os::unix::net::{UnixDatagram, UnixListener, UnixStream};
 use camino::{Utf8Path, Utf8PathBuf};

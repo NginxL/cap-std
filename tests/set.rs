@@ -5,7 +5,7 @@ mod sys_common;
 
 use std::io;
 use std::path::Path;
-use sys_common::io::{tmpdir, TempDir};
+use sys_common::io::{TempDir, tmpdir};
 use sys_common::symlink_supported;
 
 #[cfg(not(windows))]

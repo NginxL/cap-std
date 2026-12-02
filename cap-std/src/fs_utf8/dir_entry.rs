@@ -1,5 +1,5 @@
 use crate::fs::{FileType, Metadata, OpenOptions};
-use crate::fs_utf8::{to_utf8, Dir, File};
+use crate::fs_utf8::{Dir, File, to_utf8};
 #[cfg(not(windows))]
 use rustix::fs::DirEntryExt;
 use std::{fmt, io};

@@ -2,7 +2,7 @@
 mod sys_common;
 
 use cap_fs_ext::DirExt;
-use cap_tempfile::{ambient_authority, TempDir};
+use cap_tempfile::{TempDir, ambient_authority};
 
 use sys_common::symlink_supported;
 

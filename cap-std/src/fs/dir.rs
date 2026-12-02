@@ -5,15 +5,15 @@ use crate::fs::{DirBuilder, File, Metadata, OpenOptions, ReadDir};
 use crate::fs_utf8::Dir as DirUtf8;
 #[cfg(unix)]
 use crate::os::unix::net::{UnixDatagram, UnixListener, UnixStream};
+use cap_primitives::AmbientAuthority;
 #[cfg(not(target_os = "wasi"))]
 use cap_primitives::fs::set_permissions;
 use cap_primitives::fs::{
-    canonicalize, copy, create_dir, hard_link, open, open_ambient_dir, open_dir, open_parent_dir,
-    read_base_dir, read_dir, read_link, read_link_contents, remove_dir, remove_dir_all,
-    remove_file, remove_open_dir, remove_open_dir_all, rename, stat, DirOptions, FollowSymlinks,
-    Permissions,
+    DirOptions, FollowSymlinks, Permissions, canonicalize, copy, create_dir, hard_link, open,
+    open_ambient_dir, open_dir, open_parent_dir, read_base_dir, read_dir, read_link,
+    read_link_contents, remove_dir, remove_dir_all, remove_file, remove_open_dir,
+    remove_open_dir_all, rename, stat,
 };
-use cap_primitives::AmbientAuthority;
 use io_lifetimes::AsFilelike;
 #[cfg(not(windows))]
 use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
@@ -180,7 +180,7 @@ impl Dir {
                 return Err(io::Error::new(
                     io::ErrorKind::Other,
                     "failed to create whole tree",
-                ))
+                ));
             }
         }
         match self._create_dir_one(path, dir_options) {

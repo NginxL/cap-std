@@ -2,7 +2,7 @@
 
 use crate::fs::canonicalize_impl;
 #[cfg(racy_asserts)]
-use crate::fs::{file_path, open, OpenOptions};
+use crate::fs::{OpenOptions, file_path, open};
 use std::path::{Path, PathBuf};
 use std::{fs, io};
 

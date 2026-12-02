@@ -1,6 +1,6 @@
 use crate::fs::{Metadata, OpenOptions, Permissions};
-use cap_primitives::fs::{is_file_read_write, open_ambient};
 use cap_primitives::AmbientAuthority;
+use cap_primitives::fs::{is_file_read_write, open_ambient};
 #[cfg(not(windows))]
 use io_extras::os::rustix::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
 #[cfg(not(windows))]

@@ -1,8 +1,8 @@
 use cap_tempfile::tempdir;
 
+pub use cap_tempfile::TempDir;
 #[cfg(feature = "fs_utf8")]
 pub use cap_tempfile::utf8::TempDir as TempDirUtf8;
-pub use cap_tempfile::TempDir;
 
 #[allow(unused)]
 pub fn tmpdir() -> TempDir {
