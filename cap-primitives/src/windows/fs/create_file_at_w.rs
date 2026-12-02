@@ -70,9 +70,12 @@ const FILE_ATTRIBUTE_VALID_FLAGS: FILE_FLAGS_AND_ATTRIBUTES = FILE_ATTRIBUTE_EA
 /// Like Windows' `CreateFileW`, but takes a `dir` argument to use as the
 /// root directory.
 ///
-/// Also, the `lpfilename` is a Rust slice instead of a C-style NUL-terminated
-/// array, because that's what our callers have and it's closer to what
-/// `NtCreatePath` takes.
+/// The `lpfilename` is a Rust slice ending in a NUL terminator. The terminator is not part of the
+/// name passed to `NtCreateFile`, but we attempt to pass it in the `MaximumLength` of the
+/// `UNICODE_STRING` anyway (if it fits). This avoids crashing buggy filter drivers and hooks of
+/// `NtCreateFile` that assume a NUL terminator. Any such software is buggy and should have a CVE
+/// reported on it, but we nonetheless don't want Rust code built on cap-std to end up getting
+/// blamed for those third-party bugs.
 #[allow(non_snake_case)]
 pub unsafe fn CreateFileAtW(
     dir: HANDLE,
@@ -118,8 +121,16 @@ pub unsafe fn CreateFileAtW(
         }
     };
 
-    // Convert `lpfilename` to a `UNICODE_STRING`.
-    let byte_length = lpfilename.len() * mem::size_of::<u16>();
+    // Convert `lpfilename` to a `UNICODE_STRING`. Require a NUL terminator, which we exclude from
+    // `Length` but include in `MaximumLength` (if it fits), to avoid crashing buggy hooks of
+    // `NtCreateFile` that assume a NUL terminator. Any such software is buggy and should have a CVE
+    // reported on it.
+    let byte_length = if let Some((&0, name)) = lpfilename.split_last() {
+        mem::size_of_val(name)
+    } else {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+    };
     let length: u16 = match byte_length.try_into() {
         Ok(length) => length,
         Err(_) => {
@@ -130,7 +141,8 @@ pub unsafe fn CreateFileAtW(
     let mut unicode_string = UNICODE_STRING {
         Buffer: lpfilename.as_ptr() as *mut u16,
         Length: length,
-        MaximumLength: length,
+        // Attempt to include the NUL, but don't fail if we can't.
+        MaximumLength: length.checked_add(2).unwrap_or(length),
     };
 
     let mut handle = INVALID_HANDLE_VALUE;
