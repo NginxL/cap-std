@@ -10,7 +10,7 @@ use std::env::args;
 use std::path::PathBuf;
 use std::str;
 
-fn main() -> anyhow::Result<()> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Parse command-line arguments.
     let mut args = args();
     args.next(); // skip the program name
@@ -53,14 +53,14 @@ fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
-fn usage() -> anyhow::Error {
-    anyhow::Error::msg("usage: kv-cli <key> [<value>]")
+fn usage() -> Box<dyn std::error::Error> {
+    "usage: kv-cli <key> [<value>]".into()
 }
 
-fn need_filename() -> anyhow::Error {
-    anyhow::Error::msg("kv-cli key must end with a filename component (and not `..`)")
+fn need_filename() -> Box<dyn std::error::Error> {
+    "kv-cli key must end with a filename component (and not `..`)".into()
 }
 
-fn no_project_dirs() -> anyhow::Error {
-    anyhow::Error::msg("kv-cli requires a home directory")
+fn no_project_dirs() -> Box<dyn std::error::Error> {
+    "kv-cli requires a home directory".into()
 }
