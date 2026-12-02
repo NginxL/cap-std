@@ -3,8 +3,6 @@
 // 108e90ca78f052c0c1c49c42a22c85620be19712.
 
 use crate::fs::{OpenOptions, open};
-#[cfg(any(target_os = "android", target_os = "linux"))]
-use rustix::fs::copy_file_range;
 #[cfg(any(
     target_os = "macos",
     target_os = "ios",
@@ -81,8 +79,6 @@ fn open_to_and_set_permissions(
 }
 
 #[cfg(not(any(
-    target_os = "linux",
-    target_os = "android",
     target_os = "macos",
     target_os = "ios",
     target_os = "tvos",
@@ -99,73 +95,6 @@ pub(crate) fn copy_impl(
     let (mut writer, _) = open_to_and_set_permissions(to_start, to_path, reader_metadata)?;
 
     io::copy(&mut reader, &mut writer)
-}
-
-#[cfg(any(target_os = "android", target_os = "linux"))]
-pub(crate) fn copy_impl(
-    from_start: &fs::File,
-    from_path: &Path,
-    to_start: &fs::File,
-    to_path: &Path,
-) -> io::Result<u64> {
-    use std::cmp;
-    use std::sync::atomic::{AtomicBool, Ordering};
-
-    // Kernel prior to 4.5 don't have copy_file_range
-    // We store the availability in a global to avoid unnecessary syscalls
-    static HAS_COPY_FILE_RANGE: AtomicBool = AtomicBool::new(true);
-
-    let (mut reader, reader_metadata) = open_from(from_start, from_path)?;
-    let len = reader_metadata.len();
-    let (mut writer, _) = open_to_and_set_permissions(to_start, to_path, reader_metadata)?;
-
-    let has_copy_file_range = HAS_COPY_FILE_RANGE.load(Ordering::Relaxed);
-    let mut written = 0_u64;
-    while written < len {
-        let copy_result = if has_copy_file_range {
-            let bytes_to_copy = cmp::min(len - written, usize::MAX as u64);
-
-            // `copy_file_range` takes a `usize`; convert with saturation so
-            // that we copy as many bytes as we can.
-            let bytes_to_copy = usize::try_from(bytes_to_copy).unwrap_or(usize::MAX);
-
-            // We actually don't have to adjust the offsets,
-            // because copy_file_range adjusts the file offset automatically
-            let copy_result = copy_file_range(&reader, None, &writer, None, bytes_to_copy);
-            if let Err(copy_err) = copy_result {
-                match copy_err {
-                    rustix::io::Errno::NOSYS | rustix::io::Errno::PERM => {
-                        HAS_COPY_FILE_RANGE.store(false, Ordering::Relaxed);
-                    }
-                    _ => {}
-                }
-            }
-            copy_result
-        } else {
-            Err(rustix::io::Errno::NOSYS)
-        };
-        match copy_result {
-            Ok(ret) => written += ret as u64,
-            Err(err) => {
-                match err {
-                    rustix::io::Errno::NOSYS
-                    | rustix::io::Errno::XDEV
-                    | rustix::io::Errno::INVAL
-                    | rustix::io::Errno::PERM => {
-                        // Try fallback io::copy if either:
-                        // - Kernel version is < 4.5 (ENOSYS)
-                        // - Files are mounted on different fs (EXDEV)
-                        // - copy_file_range is disallowed, for example by seccomp (EPERM)
-                        // - copy_file_range cannot be used with pipes or device nodes (EINVAL)
-                        assert_eq!(written, 0);
-                        return io::copy(&mut reader, &mut writer);
-                    }
-                    _ => return Err(err.into()),
-                }
-            }
-        }
-    }
-    Ok(written)
 }
 
 #[cfg(any(
