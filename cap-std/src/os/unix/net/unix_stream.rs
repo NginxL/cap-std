@@ -153,7 +153,7 @@ impl UnixStream {
 impl FromRawFd for UnixStream {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std(unix::net::UnixStream::from_raw_fd(fd))
+        Self::from_std(unsafe { unix::net::UnixStream::from_raw_fd(fd) })
     }
 }
 

@@ -172,7 +172,7 @@ unsafe impl io_lifetimes::views::SocketlikeViewType for TcpStream {}
 impl FromRawFd for TcpStream {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std(net::TcpStream::from_raw_fd(fd))
+        Self::from_std(unsafe { net::TcpStream::from_raw_fd(fd) })
     }
 }
 
@@ -188,7 +188,7 @@ impl From<OwnedFd> for TcpStream {
 impl FromRawSocket for TcpStream {
     #[inline]
     unsafe fn from_raw_socket(socket: RawSocket) -> Self {
-        Self::from_std(net::TcpStream::from_raw_socket(socket))
+        Self::from_std(unsafe { net::TcpStream::from_raw_socket(socket) })
     }
 }
 

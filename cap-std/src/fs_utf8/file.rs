@@ -187,7 +187,7 @@ unsafe impl io_lifetimes::views::FilelikeViewType for File {}
 impl FromRawFd for File {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std(fs::File::from_raw_fd(fd))
+        Self::from_std(unsafe { fs::File::from_raw_fd(fd) })
     }
 }
 
@@ -203,7 +203,7 @@ impl From<OwnedFd> for File {
 impl FromRawHandle for File {
     #[inline]
     unsafe fn from_raw_handle(handle: RawHandle) -> Self {
-        Self::from_std(fs::File::from_raw_handle(handle))
+        Self::from_std(unsafe { fs::File::from_raw_handle(handle) })
     }
 }
 

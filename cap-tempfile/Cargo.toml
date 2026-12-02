@@ -38,3 +38,6 @@ tempfile = "3.23.0"
 default = []
 fs_utf8 = ["cap-std/fs_utf8", "camino"]
 arf_strings = ["fs_utf8", "cap-std/arf_strings", "dep:arf-strings"]
+
+[lints]
+workspace = true

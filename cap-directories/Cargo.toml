@@ -22,3 +22,6 @@ version = ">=0.60, <0.102"
 features = [
     "Win32_Foundation",
 ]
+
+[lints]
+workspace = true

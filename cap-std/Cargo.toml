@@ -28,3 +28,6 @@ rustix = { version = "1.0.0", features = ["fs"] }
 default = []
 fs_utf8 = ["camino"]
 arf_strings = ["fs_utf8", "arf-strings"]
+
+[lints]
+workspace = true

@@ -99,7 +99,7 @@ impl UnixListener {
 impl FromRawFd for UnixListener {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std(unix::net::UnixListener::from_raw_fd(fd))
+        Self::from_std(unsafe { unix::net::UnixListener::from_raw_fd(fd) })
     }
 }
 

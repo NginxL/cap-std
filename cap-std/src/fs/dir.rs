@@ -770,7 +770,7 @@ unsafe impl io_lifetimes::views::FilelikeViewType for Dir {}
 impl FromRawFd for Dir {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std_file(fs::File::from_raw_fd(fd))
+        Self::from_std_file(unsafe { fs::File::from_raw_fd(fd) })
     }
 }
 
@@ -788,7 +788,7 @@ impl FromRawHandle for Dir {
     /// without `FILE_SHARE_DELETE`.
     #[inline]
     unsafe fn from_raw_handle(handle: RawHandle) -> Self {
-        Self::from_std_file(fs::File::from_raw_handle(handle))
+        Self::from_std_file(unsafe { fs::File::from_raw_handle(handle) })
     }
 }
 

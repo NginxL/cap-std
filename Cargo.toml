@@ -53,6 +53,9 @@ arf_strings = [
     "cap-tempfile/arf_strings",
 ]
 
+[lints]
+workspace = true
+
 [workspace]
 resolver = "3"
 members = [
@@ -80,3 +83,6 @@ repository = "https://github.com/cap-std/cap-std"
 edition = "2021"
 # This is also checked in CI.
 rust-version = "1.85"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

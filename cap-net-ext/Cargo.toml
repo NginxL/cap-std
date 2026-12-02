@@ -15,3 +15,6 @@ cap-std = { path = "../cap-std", version = "^4.0.3" }
 cap-primitives = { path = "../cap-primitives", version = "^4.0.3" }
 rustix = { version = "1.0.0", features = ["net"] }
 smallvec = "1.10"
+
+[lints]
+workspace = true

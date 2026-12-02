@@ -102,8 +102,10 @@ pub unsafe fn CreateFileAtW(
 
     // Extended attributes are not implemented yet.
     if htemplatefile != 0 as HANDLE {
-        SetLastError(ERROR_NOT_SUPPORTED);
-        return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+        unsafe {
+            SetLastError(ERROR_NOT_SUPPORTED);
+            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+        }
     }
 
     // Convert `dwcreationdisposition` to the `createdisposition` argument
@@ -115,10 +117,10 @@ pub unsafe fn CreateFileAtW(
         OPEN_EXISTING => FILE_OPEN,
         OPEN_ALWAYS => FILE_OPEN_IF,
         TRUNCATE_EXISTING => FILE_OVERWRITE,
-        _ => {
+        _ => unsafe {
             SetLastError(ERROR_INVALID_PARAMETER);
             return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
-        }
+        },
     };
 
     // Convert `lpfilename` to a `UNICODE_STRING`. Require a NUL terminator, which we exclude from
@@ -128,15 +130,17 @@ pub unsafe fn CreateFileAtW(
     let byte_length = if let Some((&0, name)) = lpfilename.split_last() {
         mem::size_of_val(name)
     } else {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+        unsafe {
+            SetLastError(ERROR_INVALID_PARAMETER);
+            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+        }
     };
     let length: u16 = match byte_length.try_into() {
         Ok(length) => length,
-        Err(_) => {
+        Err(_) => unsafe {
             SetLastError(ERROR_INVALID_NAME);
             return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
-        }
+        },
     };
     let mut unicode_string = UNICODE_STRING {
         Buffer: lpfilename.as_ptr() as *mut u16,
@@ -160,26 +164,28 @@ pub unsafe fn CreateFileAtW(
     if dwflagsandattributes & FILE_FLAG_POSIX_SEMANTICS != 0 {
         attributes |= OBJ_CASE_INSENSITIVE as u32;
     };
-    if !lpsecurityattributes.is_null() && (*lpsecurityattributes).bInheritHandle != 0 {
+    if !lpsecurityattributes.is_null() && unsafe { (*lpsecurityattributes).bInheritHandle } != 0 {
         attributes |= OBJ_INHERIT as u32;
     }
 
     // Compute the `objectattributes` argument to `NtCreateFile`.
-    let mut objectattributes = mem::zeroed::<OBJECT_ATTRIBUTES>();
+    let mut objectattributes = unsafe { mem::zeroed::<OBJECT_ATTRIBUTES>() };
     objectattributes.Length = mem::size_of::<OBJECT_ATTRIBUTES>() as _;
     objectattributes.RootDirectory = dir;
     objectattributes.ObjectName = &mut unicode_string;
     objectattributes.Attributes = attributes;
     if !lpsecurityattributes.is_null() {
-        objectattributes.SecurityDescriptor = (*lpsecurityattributes)
-            .lpSecurityDescriptor
-            .cast::<SECURITY_DESCRIPTOR>();
+        objectattributes.SecurityDescriptor = unsafe {
+            (*lpsecurityattributes)
+                .lpSecurityDescriptor
+                .cast::<SECURITY_DESCRIPTOR>()
+        };
     }
 
     // If needed, set `objectattributes`' `SecurityQualityOfService` field.
     let mut qos;
     if dwflagsandattributes & SECURITY_SQOS_PRESENT != 0 {
-        qos = mem::zeroed::<SECURITY_QUALITY_OF_SERVICE>();
+        qos = unsafe { mem::zeroed::<SECURITY_QUALITY_OF_SERVICE>() };
         qos.Length = mem::size_of::<SECURITY_QUALITY_OF_SERVICE>() as _;
         qos.ImpersonationLevel = ((dwflagsandattributes >> 16) & 0x3) as _;
         qos.ContextTrackingMode = if dwflagsandattributes & SECURITY_CONTEXT_TRACKING != 0 {
@@ -193,7 +199,7 @@ pub unsafe fn CreateFileAtW(
             (&mut qos as *mut SECURITY_QUALITY_OF_SERVICE).cast();
     }
 
-    let mut iostatusblock = mem::zeroed::<IO_STATUS_BLOCK>();
+    let mut iostatusblock = unsafe { mem::zeroed::<IO_STATUS_BLOCK>() };
     iostatusblock.Anonymous.Status = STATUS_PENDING;
 
     // Compute the `fileattributes` argument to `NtCreateFile`. Mask off
@@ -239,9 +245,11 @@ pub unsafe fn CreateFileAtW(
         createoptions |= FILE_RANDOM_ACCESS;
     }
     if dwflagsandattributes & FILE_FLAG_SESSION_AWARE != 0 {
-        // TODO: How should we handle FILE_FLAG_SESSION_AWARE?
-        SetLastError(ERROR_NOT_SUPPORTED);
-        return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+        unsafe {
+            // TODO: How should we handle FILE_FLAG_SESSION_AWARE?
+            SetLastError(ERROR_NOT_SUPPORTED);
+            return HandleOrInvalid::from_raw_handle(INVALID_HANDLE_VALUE as _);
+        }
     }
     if dwflagsandattributes & FILE_FLAG_SEQUENTIAL_SCAN != 0 {
         createoptions |= FILE_SEQUENTIAL_ONLY;
@@ -251,27 +259,33 @@ pub unsafe fn CreateFileAtW(
     }
 
     // Ok, we have what we need to call `NtCreateFile` now!
-    let status = NtCreateFile(
-        &mut handle,
-        desiredaccess,
-        &mut objectattributes,
-        &mut iostatusblock,
-        null_mut(),
-        fileattributes,
-        dwsharemode,
-        createdisposition,
-        createoptions,
-        null_mut(),
-        0,
-    );
+    let status = unsafe {
+        NtCreateFile(
+            &mut handle,
+            desiredaccess,
+            &mut objectattributes,
+            &mut iostatusblock,
+            null_mut(),
+            fileattributes,
+            dwsharemode,
+            createdisposition,
+            createoptions,
+            null_mut(),
+            0,
+        )
+    };
 
     // Check for errors.
     if status != STATUS_SUCCESS {
         handle = INVALID_HANDLE_VALUE;
         if status == STATUS_OBJECT_NAME_COLLISION {
-            SetLastError(ERROR_FILE_EXISTS);
+            unsafe {
+                SetLastError(ERROR_FILE_EXISTS);
+            }
         } else {
-            SetLastError(RtlNtStatusToDosError(status));
+            unsafe {
+                SetLastError(RtlNtStatusToDosError(status));
+            }
         }
     } else if (dwcreationdisposition == CREATE_ALWAYS
         && iostatusblock.Information == FILE_OVERWRITTEN as _)
@@ -281,11 +295,15 @@ pub unsafe fn CreateFileAtW(
         // `dwCreationDisposition` in the [`CreateFileW` docs].
         //
         // [`CreateFileW` docs]: https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew
-        SetLastError(ERROR_ALREADY_EXISTS);
+        unsafe {
+            SetLastError(ERROR_ALREADY_EXISTS);
+        }
     } else {
         // Otherwise indicate that we succeeded.
-        SetLastError(SUCCESS);
+        unsafe {
+            SetLastError(SUCCESS);
+        }
     }
 
-    HandleOrInvalid::from_raw_handle(handle as _)
+    unsafe { HandleOrInvalid::from_raw_handle(handle as _) }
 }

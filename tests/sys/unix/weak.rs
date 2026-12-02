@@ -159,13 +159,13 @@ impl<F> DlsymWeak<F> {
     unsafe fn initialize(&self) -> Option<F> {
         assert_eq!(mem::size_of::<F>(), mem::size_of::<usize>());
 
-        let val = fetch(self.name);
+        let val = unsafe { fetch(self.name) };
         // This synchronizes with the acquire fence in `get`.
         self.addr.store(val, Ordering::Release);
 
         match val {
             0 => None,
-            addr => Some(mem::transmute_copy::<usize, F>(&addr)),
+            addr => Some(unsafe { mem::transmute_copy::<usize, F>(&addr) }),
         }
     }
 }
@@ -175,7 +175,7 @@ unsafe fn fetch(name: &str) -> usize {
         Ok(cstr) => cstr,
         Err(..) => return 0,
     };
-    libc::dlsym(libc::RTLD_DEFAULT, name.as_ptr()) as usize
+    unsafe { libc::dlsym(libc::RTLD_DEFAULT, name.as_ptr()) as usize }
 }
 
 #[macro_export]

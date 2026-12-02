@@ -199,7 +199,7 @@ impl UnixDatagram {
 impl FromRawFd for UnixDatagram {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std(unix::net::UnixDatagram::from_raw_fd(fd))
+        Self::from_std(unsafe { unix::net::UnixDatagram::from_raw_fd(fd) })
     }
 }
 

@@ -117,7 +117,7 @@ unsafe impl io_lifetimes::views::SocketlikeViewType for TcpListener {}
 impl FromRawFd for TcpListener {
     #[inline]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {
-        Self::from_std(net::TcpListener::from_raw_fd(fd))
+        Self::from_std(unsafe { net::TcpListener::from_raw_fd(fd) })
     }
 }
 
@@ -133,7 +133,7 @@ impl From<OwnedFd> for TcpListener {
 impl FromRawSocket for TcpListener {
     #[inline]
     unsafe fn from_raw_socket(socket: RawSocket) -> Self {
-        Self::from_std(net::TcpListener::from_raw_socket(socket))
+        Self::from_std(unsafe { net::TcpListener::from_raw_socket(socket) })
     }
 }
 
