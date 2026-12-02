@@ -5,9 +5,6 @@ fn main() {
     use_feature_or_nothing("can_vector"); // https://github.com/rust-lang/rust/issues/69941
     use_feature_or_nothing("write_all_vectored"); // https://github.com/rust-lang/rust/issues/70436
 
-    // Cfgs that users may set.
-    println!("cargo:rustc-check-cfg=cfg(io_lifetimes_use_std)");
-
     // Don't rerun this on changes other than build.rs, as we only depend on
     // the rustc version.
     println!("cargo:rerun-if-changed=build.rs");

@@ -10,7 +10,6 @@ fn main() {
     // Cfgs that users may set.
     println!("cargo:rustc-check-cfg=cfg(racy_asserts)");
     println!("cargo:rustc-check-cfg=cfg(emulate_second_only_system)");
-    println!("cargo:rustc-check-cfg=cfg(io_lifetimes_use_std)");
 
     // Don't rerun this on changes other than build.rs, as we only depend on
     // the rustc version.
