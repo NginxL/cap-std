@@ -1,4 +1,3 @@
-use rustix::cstr;
 use rustix::fs::{AtFlags, CWD, Mode, OFlags, openat, statat};
 use rustix::io::Errno;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
@@ -22,14 +21,9 @@ fn check_beneath_supported() -> bool {
     // `RESOLVE_BENEATH` was introduced in FreeBSD 13, but opening `..` within
     // the root directory re-opened the root directory. In FreeBSD 14, it fails
     // as cap-std expects.
-    if let Ok(root) = openat(
-        CWD,
-        cstr!("/"),
-        OFlags::RDONLY | OFlags::CLOEXEC,
-        Mode::empty(),
-    ) {
+    if let Ok(root) = openat(CWD, c"/", OFlags::RDONLY | OFlags::CLOEXEC, Mode::empty()) {
         // Unknown O_ flags get ignored but AT_ flags have strict checks, so we use that.
-        if let Err(Errno::NOTCAPABLE) = statat(root, cstr!(".."), AtFlags::RESOLVE_BENEATH) {
+        if let Err(Errno::NOTCAPABLE) = statat(root, c"..", AtFlags::RESOLVE_BENEATH) {
             WORKING.store(true, Relaxed);
             return true;
         }
