@@ -1,5 +1,5 @@
 use crate::os::unix::net::{Incoming, SocketAddr, UnixStream};
-use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
+use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
 use std::os::unix;
 use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
 use std::{fmt, io};

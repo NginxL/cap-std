@@ -4,13 +4,9 @@ use crate::fs_utf8::{DirBuilder, File, Metadata, ReadDir, from_utf8, to_utf8};
 use crate::os::unix::net::{UnixDatagram, UnixListener, UnixStream};
 use camino::{Utf8Path, Utf8PathBuf};
 use cap_primitives::AmbientAuthority;
-#[cfg(not(windows))]
-use io_extras::os::rustix::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
 use io_lifetimes::AsFilelike;
 #[cfg(not(windows))]
-use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
-#[cfg(windows)]
-use io_lifetimes::{AsHandle, BorrowedHandle, OwnedHandle};
+use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, IntoRawFd, OwnedFd, RawFd};
 use std::{fmt, fs, io};
 #[cfg(windows)]
 use {
@@ -18,7 +14,9 @@ use {
         AsHandleOrSocket, AsRawHandleOrSocket, BorrowedHandleOrSocket, IntoRawHandleOrSocket,
         OwnedHandleOrSocket, RawHandleOrSocket,
     },
-    std::os::windows::io::{AsRawHandle, FromRawHandle, IntoRawHandle, RawHandle},
+    std::os::windows::io::{
+        AsHandle, AsRawHandle, BorrowedHandle, FromRawHandle, IntoRawHandle, OwnedHandle, RawHandle,
+    },
 };
 
 /// A reference to an open directory on a filesystem.

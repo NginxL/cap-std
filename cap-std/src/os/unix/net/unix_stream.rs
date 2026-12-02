@@ -1,8 +1,8 @@
 use crate::net::Shutdown;
 use crate::os::unix::net::SocketAddr;
-use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
 use std::fmt;
 use std::io::{self, IoSlice, IoSliceMut, Read, Write};
+use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
 use std::os::unix;
 use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
 use std::time::Duration;

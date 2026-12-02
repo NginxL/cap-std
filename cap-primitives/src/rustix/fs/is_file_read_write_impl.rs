@@ -1,5 +1,5 @@
-use rustix::fd::{AsFd, BorrowedFd};
 use rustix::fs::{OFlags, fcntl_getfl};
+use std::os::fd::{AsFd, BorrowedFd};
 use std::{fs, io};
 
 #[inline]

@@ -14,19 +14,14 @@ use cap_primitives::fs::{
     read_link_contents, remove_dir, remove_dir_all, remove_file, remove_open_dir,
     remove_open_dir_all, rename, stat,
 };
-use io_lifetimes::AsFilelike;
 #[cfg(not(windows))]
-use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
-#[cfg(windows)]
-use io_lifetimes::{AsHandle, BorrowedHandle, OwnedHandle};
+use cap_primitives::fs::{symlink, symlink_contents};
+use io_lifetimes::AsFilelike;
 use std::io::{self, Read, Write};
+#[cfg(not(windows))]
+use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, IntoRawFd, OwnedFd, RawFd};
 use std::path::{Path, PathBuf};
 use std::{fmt, fs};
-#[cfg(not(windows))]
-use {
-    cap_primitives::fs::{symlink, symlink_contents},
-    io_extras::os::rustix::{AsRawFd, FromRawFd, IntoRawFd, RawFd},
-};
 #[cfg(windows)]
 use {
     cap_primitives::fs::{symlink_dir, symlink_file},
@@ -34,7 +29,9 @@ use {
         AsHandleOrSocket, AsRawHandleOrSocket, BorrowedHandleOrSocket, IntoRawHandleOrSocket,
         OwnedHandleOrSocket, RawHandleOrSocket,
     },
-    std::os::windows::io::{AsRawHandle, FromRawHandle, IntoRawHandle, RawHandle},
+    std::os::windows::io::{
+        AsHandle, AsRawHandle, BorrowedHandle, FromRawHandle, IntoRawHandle, OwnedHandle, RawHandle,
+    },
 };
 
 /// A reference to an open directory on a filesystem.

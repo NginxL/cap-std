@@ -1,8 +1,8 @@
 use crate::fs::SystemTimeSpec;
 use crate::time::SystemClock;
-use io_lifetimes::BorrowedFd;
 use rustix::fs::{AtFlags, Timestamps, UTIME_NOW, UTIME_OMIT, utimensat};
 use rustix::time::Timespec;
+use std::os::fd::BorrowedFd;
 use std::path::Path;
 use std::{fs, io};
 

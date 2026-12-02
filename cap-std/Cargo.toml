@@ -17,12 +17,14 @@ rustdoc-args = ["--cfg=docsrs"]
 [dependencies]
 arf-strings = { version = "0.7.0", optional = true }
 cap-primitives = { path = "../cap-primitives", version = "^4.0.3" }
-io-extras = "0.19.0"
 io-lifetimes = { version = "3.0.1", default-features = false }
 camino = { version = "1.0.5", optional = true }
 
 [target.'cfg(not(windows))'.dependencies]
 rustix = { version = "1.0.0", features = ["fs"] }
+
+[target.'cfg(windows)'.dependencies]
+io-extras = "0.19.0"
 
 [features]
 default = []

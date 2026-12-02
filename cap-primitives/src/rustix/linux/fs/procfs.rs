@@ -10,10 +10,11 @@ use crate::fs::OpenOptionsExt;
 use crate::fs::{
     OpenOptions, SystemTimeSpec, errors, open, read_link_unchecked, set_times_follow_unchecked,
 };
-use io_lifetimes::{AsFd, AsFilelike};
+use io_lifetimes::AsFilelike;
 use rustix::fs::{AtFlags, Mode, OFlags, RawMode, chmodat};
 use rustix::path::DecInt;
 use rustix_linux_procfs::proc_self_fd;
+use std::os::fd::AsFd;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::{fs, io};

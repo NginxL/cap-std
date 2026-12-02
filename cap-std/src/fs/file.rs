@@ -1,13 +1,9 @@
 use crate::fs::{Metadata, OpenOptions, Permissions};
 use cap_primitives::AmbientAuthority;
 use cap_primitives::fs::{is_file_read_write, open_ambient};
-#[cfg(not(windows))]
-use io_extras::os::rustix::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
-#[cfg(not(windows))]
-use io_lifetimes::{AsFd, BorrowedFd, OwnedFd};
-#[cfg(windows)]
-use io_lifetimes::{AsHandle, BorrowedHandle, OwnedHandle};
 use std::io::{self, IoSlice, IoSliceMut, Read, Seek, SeekFrom, Write};
+#[cfg(not(windows))]
+use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, IntoRawFd, OwnedFd, RawFd};
 use std::path::Path;
 use std::{fmt, fs, process};
 #[cfg(windows)]
@@ -16,7 +12,9 @@ use {
         AsHandleOrSocket, AsRawHandleOrSocket, BorrowedHandleOrSocket, IntoRawHandleOrSocket,
         OwnedHandleOrSocket, RawHandleOrSocket,
     },
-    std::os::windows::io::{AsRawHandle, FromRawHandle, IntoRawHandle, RawHandle},
+    std::os::windows::io::{
+        AsHandle, AsRawHandle, BorrowedHandle, FromRawHandle, IntoRawHandle, OwnedHandle, RawHandle,
+    },
 };
 
 /// A reference to an open file on a filesystem.
