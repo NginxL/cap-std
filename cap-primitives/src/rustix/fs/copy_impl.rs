@@ -112,8 +112,6 @@ pub(crate) fn copy_impl(
     to_start: &fs::File,
     to_path: &Path,
 ) -> io::Result<u64> {
-    use std::sync::atomic::{AtomicBool, Ordering};
-
     struct FreeOnDrop(copyfile_state_t);
     impl Drop for FreeOnDrop {
         fn drop(&mut self) {
@@ -125,30 +123,21 @@ pub(crate) fn copy_impl(
         }
     }
 
-    // MacOS prior to 10.12 don't support `fclonefileat`
-    // We store the availability in a global to avoid unnecessary syscalls
-    static HAS_FCLONEFILEAT: AtomicBool = AtomicBool::new(true);
-
     let (reader, reader_metadata) = open_from(from_start, from_path)?;
 
     // Opportunistically attempt to create a copy-on-write clone of `from_path`
     // using `fclonefileat`.
-    if HAS_FCLONEFILEAT.load(Ordering::Relaxed) {
-        let clonefile_result = fclonefileat(&reader, to_start, to_path, CloneFlags::empty());
-        match clonefile_result {
-            Ok(_) => return Ok(reader_metadata.len()),
-            Err(err) => match err {
-                // `fclonefileat` will fail on non-APFS volumes, if the
-                // destination already exists, or if the source and destination
-                // are on different devices. In all these cases `fcopyfile`
-                // should succeed.
-                rustix::io::Errno::NOTSUP | rustix::io::Errno::EXIST | rustix::io::Errno::XDEV => {
-                    ()
-                }
-                rustix::io::Errno::NOSYS => HAS_FCLONEFILEAT.store(false, Ordering::Relaxed),
-                _ => return Err(err.into()),
-            },
-        }
+    let clonefile_result = fclonefileat(&reader, to_start, to_path, CloneFlags::empty());
+    match clonefile_result {
+        Ok(_) => return Ok(reader_metadata.len()),
+        Err(err) => match err {
+            // `fclonefileat` will fail on non-APFS volumes, if the
+            // destination already exists, or if the source and destination
+            // are on different devices. In all these cases `fcopyfile`
+            // should succeed.
+            rustix::io::Errno::NOTSUP | rustix::io::Errno::EXIST | rustix::io::Errno::XDEV => (),
+            _ => return Err(err.into()),
+        },
     }
 
     // Fall back to using `fcopyfile` if `fclonefileat` does not succeed.
