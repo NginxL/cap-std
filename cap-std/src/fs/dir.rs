@@ -307,7 +307,7 @@ impl Dir {
     #[inline]
     pub fn read<P: AsRef<Path>>(&self, path: P) -> io::Result<Vec<u8>> {
         let mut file = self.open(path)?;
-        let mut bytes = Vec::with_capacity(initial_buffer_size(&file));
+        let mut bytes = Vec::new();
         file.read_to_end(&mut bytes)?;
         Ok(bytes)
     }
@@ -891,18 +891,6 @@ impl From<Dir> for OwnedHandleOrSocket {
     fn from(dir: Dir) -> Self {
         dir.std_file.into()
     }
-}
-
-/// Indicates how large a buffer to pre-allocate before reading the entire
-/// file.
-///
-/// Derived from the function of the same name in Rust's library/std/src/fs.rs
-/// at revision 108e90ca78f052c0c1c49c42a22c85620be19712.
-fn initial_buffer_size(file: &File) -> usize {
-    // Allocate one extra byte so the buffer doesn't need to grow before the
-    // final `read` call at the end of the file. Don't worry about `usize`
-    // overflow because reading will fail regardless in that case.
-    file.metadata().map(|m| m.len() as usize + 1).unwrap_or(0)
 }
 
 impl fmt::Debug for Dir {
