@@ -5,11 +5,9 @@
 #![allow(stable_features)]
 #![cfg_attr(target_os = "wasi", feature(wasi_ext))]
 #![cfg_attr(all(windows, windows_by_handle), feature(windows_by_handle))]
+#![doc(html_logo_url = "https://raw.githubusercontent.com/cap-std/cap-std/main/media/cap-std.svg")]
 #![doc(
-    html_logo_url = "https://raw.githubusercontent.com/sunfishcode/cap-std/main/media/cap-std.svg"
-)]
-#![doc(
-    html_favicon_url = "https://raw.githubusercontent.com/sunfishcode/cap-std/main/media/cap-std.ico"
+    html_favicon_url = "https://raw.githubusercontent.com/cap-std/cap-std/main/media/cap-std.ico"
 )]
 #![cfg_attr(io_error_more, feature(io_error_more))]
 #![cfg_attr(io_error_uncategorized, feature(io_error_uncategorized))]

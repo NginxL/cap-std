@@ -1,4 +1,4 @@
-name: CI
+name: CI suite
 on: workflow_call
 
 jobs:

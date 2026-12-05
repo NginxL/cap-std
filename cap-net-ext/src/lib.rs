@@ -32,11 +32,9 @@
 
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
+#![doc(html_logo_url = "https://raw.githubusercontent.com/cap-std/cap-std/main/media/cap-std.svg")]
 #![doc(
-    html_logo_url = "https://raw.githubusercontent.com/sunfishcode/cap-std/main/media/cap-std.svg"
-)]
-#![doc(
-    html_favicon_url = "https://raw.githubusercontent.com/sunfishcode/cap-std/main/media/cap-std.ico"
+    html_favicon_url = "https://raw.githubusercontent.com/cap-std/cap-std/main/media/cap-std.ico"
 )]
 
 use cap_primitives::net::no_socket_addrs;
